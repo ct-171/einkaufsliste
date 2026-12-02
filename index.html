@@ -121,8 +121,8 @@ const SEED_RECIPES=()=>[
  R("Fischstäbchen mit Kartoffelpüree",4,["1 Pck Fischstäbchen","1 kg Kartoffeln","250 ml Milch","50 g Butter","1 Pck TK-Gemüse"]),
  R("Käsespätzle",4,["1 Pck Spätzle","250 g Reibekäse","2 Stk Zwiebeln","50 g Butter"]),
  R("Gemüsepfanne mit Reis",4,["300 g Reis","2 Stk Paprika","1 Stk Zucchini","2 Stk Karotten","200 g Frischkäse"]),
- R("Pasta mit Hackfleisch und Käse",3,["450 g Hackfleisch","1 Stk Zwiebeln","3 Zehen Knoblauch","250 g Nudeln","2 Stk Paprika","200 ml Rinderbrühe","150 ml Sahne","1 EL Tomatenmark","50 g Cheddar","70 g Spinat","Olivenöl","Salz","Pfeffer","Paprikapulver","Italienische Kräuter"]),
- R("Lachs mit Reis",3,["1 Pck TK-Lachs","1 Pck Gewürztütchen für Lachs (Fix)","200 ml Sahne","250 g Reis"])
+ R("Pasta mit Hackfleisch und Käse",4,["600 g Hackfleisch","1 Stk Zwiebeln","4 Zehen Knoblauch","350 g Nudeln","3 Stk Paprika","250 ml Rinderbrühe","200 ml Sahne","2 EL Tomatenmark","75 g Cheddar","100 g Spinat","Olivenöl","Salz","Pfeffer","Paprikapulver","Italienische Kräuter"]),
+ R("Lachs mit Reis",4,["4 Stk TK-Lachs (Filets)","1 Pck Gewürztütchen für Lachs (Fix)","250 ml Sahne","300 g Reis"])
 ];
 
 function parseLine(l){
@@ -147,6 +147,13 @@ S.checked=S.checked||{};S.sel=S.sel||{};
  if(!S.seenSeeds)S.seenSeeds=[...new Set([...ORIG,...S.recipes.map(r=>r.name)])];
  let added=false;
  for(const r of SEED_RECIPES()){if(!S.seenSeeds.includes(r.name)){S.seenSeeds.push(r.name);if(!S.recipes.some(x=>norm(x.name)===norm(r.name)))S.recipes.push(r);added=true}}
+ // Rev. 2: alle Rezepte auf 4 Portionen – bereits gespeicherte Fassungen aktualisieren
+ if((S.recipeRev||1)<2){
+  for(const r of SEED_RECIPES()){if(!["Pasta mit Hackfleisch und Käse","Lachs mit Reis"].includes(r.name))continue;
+   const ex=S.recipes.find(x=>norm(x.name)===norm(r.name));if(ex&&ex.serv!==4){ex.serv=r.serv;ex.ings=r.ings}}
+  for(const id in S.sel){const r=S.recipes.find(x=>x.id===id);if(r)S.sel[id]=r.serv}
+  S.recipeRev=2;added=true;
+ }
  if(added)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 
