@@ -3,62 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f3d2b">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Einkaufsliste</title>
 <style>
+/*
+VOICE: ruhig, präzise, wie eine iOS-App von Apple selbst
+IDEA: Erinnerungen-App trifft Einkaufszettel: gruppierte Listen, große Titel
+PICTURE: die Liste selbst, mit runden Abhak-Kreisen
+COLOUR/TYPE: iOS-Systemgrau, systemBlue als Akzent, systemGreen fürs Erledigte; SF Pro (System)
+LAYOUT: Large Title, Inset-Grouped-Listen, durchscheinende Tab-Leiste
+*/
 :root{color-scheme:light dark;
- --bg:light-dark(#f6f4ee,#121814);--card:light-dark(#fff,#1b231e);--ink:light-dark(#18231c,#e9efe9);
- --mut:light-dark(#66736a,#9aa89e);--line:light-dark(#e3e0d6,#2a352d);--pri:#1f3d2b;--acc:#d9462b;--ok:#2f8a4f;--hi:light-dark(#fff4d6,#3a321a)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-header{background:var(--pri);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:22px;letter-spacing:-.01em}
-header p{margin:2px 0 0;font-size:14px;opacity:.8}
-main{max-width:720px;margin:0 auto;padding:12px}
-h2{font-size:15px;color:var(--mut);margin:18px 4px 6px;font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.row{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:52px;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
+ --bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f2f2f7,#2c2c2e);
+ --ink:light-dark(#000,#fff);--mut:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));
+ --line:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
+ --blue:light-dark(#007aff,#0a84ff);--green:light-dark(#34c759,#30d158);--red:light-dark(#ff3b30,#ff453a);--yellow:light-dark(#ffcc00,#ffd60a);
+ --bar:light-dark(rgba(249,249,249,.82),rgba(22,22,24,.82));--hi:light-dark(rgba(0,122,255,.07),rgba(10,132,255,.14))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;padding-bottom:calc(92px + env(safe-area-inset-bottom));overflow-x:clip}
+header{position:sticky;top:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)}
+header h1{margin:0;font:700 34px/1.12 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em}
+header p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+main{max-width:720px;margin:0 auto;padding:8px 16px}
+h2{font-size:13px;color:var(--mut);margin:22px 16px 7px;font-weight:400;text-transform:uppercase;letter-spacing:.02em}
+.card{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:52px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:.5px solid var(--line)}
 .row .n{flex:1}
-.row .q{color:var(--mut);font-size:14px;white-space:nowrap}
-.row.done .n{text-decoration:line-through;color:var(--mut)}
+.row .q{color:var(--mut);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row.done .n{color:var(--mut)}
+.row.done .n>:first-child,.row.done .n{text-decoration:none}
 .row.on{background:var(--hi)}
-button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
-button.p{background:var(--pri);color:#fff;border-color:var(--pri)}
-button.a{background:var(--acc);color:#fff;border-color:var(--acc)}
-button.s{min-height:36px;padding:0 10px;font-size:14px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--mut);flex:none;display:grid;place-items:center;color:#fff;font-size:16px}
-.done .chk{background:var(--ok);border-color:var(--ok)}
-.star{border:0;background:none;min-height:44px;width:40px;padding:0;font-size:22px;color:var(--line)}
-.star.y{color:#e0a400}
-input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font-size:16px;width:100%}
-textarea{min-height:160px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{min-height:44px;border-radius:12px;border:0;background:var(--fill);color:var(--blue);padding:0 16px;cursor:pointer;font-weight:500;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.97);opacity:.7}
+button:disabled{opacity:.4}
+button.p{background:var(--blue);color:#fff;font-weight:600}
+button.a{background:var(--blue);color:#fff}
+button.s{min-height:32px;padding:0 12px;font-size:15px;border-radius:16px}
+button[aria-label=Entfernen],button[aria-label=Bearbeiten]{background:none;color:var(--mut);min-height:44px;width:36px;padding:0;font-size:17px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 50%,transparent);outline-offset:2px}
+.chk{width:24px;height:24px;border-radius:50%;border:1.5px solid light-dark(#c7c7cc,#48484a);flex:none;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;transition:background .2s,border-color .2s}
+.done .chk{background:var(--green);border-color:var(--green)}
+.star{background:none;min-height:44px;width:28px;padding:0;font-size:20px;color:light-dark(#d1d1d6,#3a3a3c)}
+.star.y{color:var(--yellow)}
+input,select,textarea{min-height:44px;border:0;border-radius:10px;background:var(--fill);padding:10px 12px;font-size:17px;width:100%;-webkit-appearance:none;appearance:none}
+input[type=search]{padding-left:34px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5.5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E") 12px 50% no-repeat}
+textarea{min-height:170px;line-height:1.5}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .bar>*{flex:1 1 auto}
-#addf{flex-wrap:nowrap}#addf input{flex:1 1 0}#addf button{width:52px;font-size:22px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{border:0;border-radius:0;background:none;min-height:62px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
-nav button b{font-size:20px;line-height:1}
-nav button[aria-current=page]{color:var(--pri);font-weight:700}
-@media(prefers-color-scheme:dark){nav button[aria-current=page]{color:#8fd1a6}}
-.badge{position:absolute;top:6px;left:calc(50% + 8px);background:var(--acc);color:#fff;font-size:11px;border-radius:9px;padding:0 6px;min-width:18px}
-.empty{padding:28px 16px;text-align:center;color:var(--mut)}
-.hint{font-size:14px;color:var(--mut);margin:6px 4px}
-.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0 10px}
-.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
-.stp{display:flex;align-items:center;gap:4px}
-.stp button{width:36px;min-height:36px;padding:0}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-.toast.v{opacity:1}
-dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(560px,94vw);padding:16px}
-dialog::backdrop{background:#0008}
-label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+#addf{flex-wrap:nowrap}#addf input{flex:1 1 0}#addf button{width:44px;padding:0;font-size:24px;font-weight:400;border-radius:50%}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 0 calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav button{border-radius:0;background:none;min-height:50px;font-size:10.5px;font-weight:500;color:light-dark(#8e8e93,#8e8e93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;letter-spacing:0}
+nav button svg{width:26px;height:26px}
+nav button[aria-current=page]{color:var(--blue)}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:12px;font-weight:600;border-radius:10px;padding:1px 6px;min-width:20px;text-align:center}
+.empty{padding:36px 20px;text-align:center;color:var(--mut);font-size:15px}
+.hint{font-size:13px;color:var(--mut);margin:8px 16px;line-height:1.4}
+.prog{height:4px;border-radius:2px;background:var(--fill);overflow:hidden;margin:12px 16px 4px}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:2px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.stp{display:flex;align-items:center;background:var(--fill);border-radius:9px;padding:2px}
+.stp button{width:36px;min-height:30px;padding:0;background:none;color:var(--ink);font-size:20px;font-weight:400;border-radius:7px}
+.stp span{font-size:15px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,8px);background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--ink);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.15);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:9}
+.toast.v{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,94vw);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h2{text-transform:none;letter-spacing:-.01em}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 4px 6px;text-transform:uppercase;letter-spacing:.02em}
+button.p[data-have]{background:var(--green)}
+button.a[data-need]{background:var(--blue)}
+a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:600;flex:1 1 auto;padding:0 16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -134,10 +156,11 @@ function toggleItem(name){
 }
 
 let tab=location.hash.slice(1)||"check";
-const TABS=[["check","✓","Check"],["artikel","☰","Artikel"],["rezepte","♨","Rezepte"],["liste","🛒","Liste"]];
+const IC={"check": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg>', "artikel": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>', "rezepte": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 005 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 7.5V13H17"/></svg>', "liste": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.8L20.5 8H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>'};
+const TABS=[["check","Check"],["artikel","Artikel"],["rezepte","Rezepte"],["liste","Liste"]];
 function renderNav(){
  const open=S.list.filter(x=>!x.done).length;
- document.getElementById("nav").innerHTML=TABS.map(([k,i,l])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':""}><b aria-hidden="true">${i}</b>${l}${k==="liste"&&open?`<span class="badge">${open}</span>`:""}</button>`).join("");
+ document.getElementById("nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':""}>${IC[k]}${l}${k==="liste"&&open?`<span class="badge">${open}</span>`:""}</button>`).join("");
 }
 function go(t){tab=t;history.replaceState(null,"","#"+t);render();window.scrollTo(0,0)}
 
@@ -186,12 +209,12 @@ function vRezepte(){
 }
 function vListe(){
  const open=S.list.filter(x=>!x.done).length,tot=S.list.length;
- return `<form id="addf" class="bar"><input id="addi" placeholder="Schnell hinzufügen, z. B. 2 Pck Butter" aria-label="Artikel hinzufügen" list="dl"><button class="p" style="flex:0 0 auto">+</button></form>
+ return `<form id="addf" class="bar"><input id="addi" placeholder="Hinzufügen, z. B. 2 Butter" aria-label="Artikel hinzufügen" list="dl"><button class="p" style="flex:0 0 auto">+</button></form>
  <datalist id="dl">${S.items.map(i=>`<option value="${esc(i.name)}">`).join("")}</datalist>
  ${tot?`<div class="prog"><i style="width:${Math.round((tot-open)/tot*100)}%"></i></div><p class="hint">${open} offen · ${tot-open} erledigt</p>`:""}
  ${tot?grouped([...S.list].sort((a,b)=>a.done-b.done)).map(([a,xs])=>`<h2>${esc(a)}</h2><div class="card">${xs.map(x=>`
   <div class="row ${x.done?"done":""}" data-done="${x.id}" role="button" tabindex="0" style="cursor:pointer">
-  <span class="chk" aria-hidden="true">${x.done?"✓":""}</span>
+  <span class="chk" aria-hidden="true">${x.done?'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.3l3 3 6-6.3"/></svg>':""}</span>
   <span class="n">${esc(x.name)}${x.src.length?`<br><span class="q">${esc(x.src.join(", "))}</span>`:""}</span>
   <span class="q">${esc(fmtQ(x.qty,x.unit))}</span>
   <button class="s" data-del="${x.id}" aria-label="Entfernen">✕</button></div>`).join("")}</div>`).join("")
@@ -207,8 +230,7 @@ function render(){
  document.getElementById("app").innerHTML={check:vCheck,artikel:vArtikel,rezepte:vRezepte,liste:vListe}[tab]();
  renderNav();
  const wa=document.getElementById("wa");
- if(wa){wa.href="https://wa.me/?text="+encodeURIComponent(listText());wa.textContent="Per WhatsApp senden";wa.target="_blank";wa.rel="noopener";
-  Object.assign(wa.style,{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"44px",borderRadius:"10px",background:"#25a244",color:"#fff",textDecoration:"none",flex:"1 1 auto",padding:"0 14px"})}
+ if(wa){wa.href="https://wa.me/?text="+encodeURIComponent(listText());wa.textContent="Per WhatsApp senden";wa.target="_blank";wa.rel="noopener";wa.className="wa"}
  const qi=document.getElementById("q");if(qi)qi.oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;render();const n=document.getElementById("q");n.focus();n.setSelectionRange(pos,pos)};
  const af=document.getElementById("addf");
  if(af)af.onsubmit=e=>{e.preventDefault();const v=document.getElementById("addi").value.trim();if(!v)return;const p=parseLine(/^\d/.test(v)?v:"x "+v)||{name:v};
@@ -219,10 +241,10 @@ function render(){
 const dlg=document.getElementById("dlg");
 function itemDialog(it){
  const isNew=!it;it=it||{id:uid(),name:q,aisle:"Sonstiges",imp:false};
- dlg.innerHTML=`<form method="dialog" id="f"><h2 style="margin:0 0 4px;color:var(--ink);font-size:20px">${isNew?"Neuer Artikel":"Artikel bearbeiten"}</h2>
+ dlg.innerHTML=`<form method="dialog" id="f"><h2 style="margin:0 0 4px;color:var(--ink);font-size:22px;font-weight:700">${isNew?"Neuer Artikel":"Artikel bearbeiten"}</h2>
  <label for="fn">Name</label><input id="fn" required value="${esc(it.name)}">
  <label for="fa">Abteilung</label><select id="fa">${AISLES.map(a=>`<option ${a===it.aisle?"selected":""}>${esc(a)}</option>`).join("")}</select>
- <label style="display:flex;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" id="fi" style="width:24px;min-height:24px" ${it.imp?"checked":""}> Wichtig (im Check vor dem Einkauf)</label>
+ <label style="display:flex;align-items:center;gap:10px;color:var(--ink);text-transform:none;font-size:17px;letter-spacing:-.01em"><input type="checkbox" id="fi" style="width:24px;min-height:24px" ${it.imp?"checked":""}> Wichtig (im Check vor dem Einkauf)</label>
  <div class="bar">${isNew?"":`<button type="button" id="fdel">Löschen</button>`}<button type="button" id="fc">Abbrechen</button><button class="p">Speichern</button></div></form>`;
  dlg.showModal();
  dlg.querySelector("#fc").onclick=()=>dlg.close();
@@ -233,7 +255,7 @@ function itemDialog(it){
 }
 function recipeDialog(r){
  const isNew=!r;r=r||{id:uid(),name:"",serv:4,ings:[]};
- dlg.innerHTML=`<form method="dialog" id="f"><h2 style="margin:0 0 4px;color:var(--ink);font-size:20px">${isNew?"Neues Rezept":esc(r.name)}</h2>
+ dlg.innerHTML=`<form method="dialog" id="f"><h2 style="margin:0 0 4px;color:var(--ink);font-size:22px;font-weight:700">${isNew?"Neues Rezept":esc(r.name)}</h2>
  <label for="rn">Name</label><input id="rn" required value="${esc(r.name)}">
  <label for="rs">Portionen</label><input id="rs" type="number" min="1" max="20" value="${r.serv}" inputmode="numeric">
  <label for="ri">Zutaten – eine pro Zeile, z. B. „400 g Hackfleisch“</label>
