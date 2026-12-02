@@ -154,6 +154,9 @@ S.checked=S.checked||{};S.sel=S.sel||{};
   for(const id in S.sel){const r=S.recipes.find(x=>x.id===id);if(r)S.sel[id]=r.serv}
   S.recipeRev=2;added=true;
  }
+ // eingebaute Artikel: neue ergänzen, gelöschte nicht zurückholen
+ if(!S.seenItems){S.seenItems=[...new Set([...SEED_ITEMS.map(i=>i.name),...S.items.map(i=>i.name)])];added=true}
+ for(const it of SEED_ITEMS){if(!S.seenItems.includes(it.name)){S.seenItems.push(it.name);if(!S.items.some(x=>norm(x.name)===norm(it.name)))S.items.push(it);added=true}}
  if(added)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 
@@ -218,7 +221,12 @@ function vArtikel(){
   <span class="n" data-tog="${i.id}" role="button" tabindex="0" style="cursor:pointer">${esc(i.name)}</span>
   <button class="s ${on?"a":""}" data-tog="${i.id}">${on?"✓ Auf Liste":"+ Liste"}</button>
   <button class="s" data-edit="${i.id}" aria-label="Bearbeiten">✎</button></div>`}).join("")}</div>`).join("")||`<div class="card empty">Nichts gefunden.</div>`}
- <div class="bar"><button class="p" data-act="newitem">+ Neuer Artikel${q?` „${esc(q)}“`:""}</button></div>`;
+ <div class="bar"><button class="p" data-act="newitem">+ Neuer Artikel${q?` „${esc(q)}“`:""}</button></div>
+ <h2>Für alle übernehmen</h2>
+ <div class="card"><div class="row" style="flex-wrap:wrap;padding-block:14px">
+  <span class="n" style="flex-basis:100%;font-size:15px;color:var(--mut)">Artikel und Rezepte, die du hier anlegst oder änderst, sind nur auf diesem Handy. Damit sie fest in die App kommen, auch für alle anderen: Daten kopieren und im Chat mit Claude einfügen.</span>
+  <button class="p" data-act="export" style="flex:1 1 100%;margin-top:10px">Daten für Claude kopieren</button>
+ </div></div>`;
 }
 function vRezepte(){
  const n=Object.keys(S.sel).length;
@@ -294,6 +302,20 @@ function recipeDialog(r){
   if(!r.name)return;if(isNew)S.recipes.push(r);save();dlg.close();render()};
 }
 
+// ---------- Export für Claude ----------
+const ingLine=i=>(i.qty!=null?String(Math.round(i.qty*100)/100).replace(".",",")+" ":"")+(i.unit?i.unit+" ":"")+i.name;
+function exportText(){
+ return "EINKAUFSLISTE-DATEN v1\n"+JSON.stringify({
+  artikel:S.items.map(i=>[i.name,i.aisle,i.imp?1:0]),
+  rezepte:S.recipes.map(r=>({name:r.name,portionen:r.serv,zutaten:r.ings.map(ingLine)}))});
+}
+function exportDialog(txt){
+ dlg.innerHTML=`<form method="dialog"><h2 style="margin:0 0 4px;color:var(--ink);font-size:22px;font-weight:700">Daten kopieren</h2>
+ <p class="hint" style="margin:6px 0 10px">Automatisches Kopieren ging nicht. Text antippen, alles markieren, kopieren und im Chat einfügen.</p>
+ <textarea readonly id="ex">${esc(txt)}</textarea><div class="bar"><button class="p">Fertig</button></div></form>`;
+ dlg.showModal();const ex=dlg.querySelector("#ex");ex.focus();ex.select();
+}
+
 // ---------- Ereignisse ----------
 let clrArm=0;
 document.addEventListener("click",e=>{
@@ -315,6 +337,8 @@ document.addEventListener("click",e=>{
   case"resetcheck":S.checked={};save();render();toast("Check zurückgesetzt");break;
   case"newitem":itemDialog();break;
   case"newrecipe":recipeDialog();break;
+  case"export":{const txt=exportText();
+   navigator.clipboard.writeText(txt).then(()=>toast("Kopiert – jetzt im Chat einfügen"),()=>exportDialog(txt));break}
   case"addrecipes":{let n=0;for(const[id,p]of Object.entries(S.sel)){const r=S.recipes.find(x=>x.id===id);if(!r)continue;
     r.ings.forEach(i=>addToList(i.name,i.qty!=null?i.qty*p/r.serv:null,i.unit,r.name));n++}
    S.sel={};save();toast(n+" Rezept"+(n>1?"e":"")+" auf der Liste");go("liste");break}
