@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Einkaufsliste</title>
+<script>try{const t=localStorage.getItem("einkaufsliste-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /*
 VOICE: ruhig, präzise, wie eine iOS-App von Apple selbst
@@ -87,6 +88,9 @@ select{padding-right:32px;background:var(--fill) url("data:image/svg+xml,%3Csvg 
 .qty{background:none;min-height:44px;padding:0 4px;color:var(--mut);font-size:15px;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
 .qty.add{color:var(--blue);font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{flex:0 0 auto}
+.seg{display:flex;flex:1;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.seg button{flex:1;min-height:36px;border-radius:7px;background:none;color:var(--ink);font-size:15px;padding:0 6px}
+.seg button[aria-checked=true]{background:light-dark(#fff,#636366);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
 a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:600;flex:1 1 auto;padding:0 16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -231,6 +235,9 @@ function vArtikel(){
   <button class="s" data-edit="${i.id}" aria-label="Bearbeiten">✎</button></div>`}).join("")}</div>`).join("")||`<div class="card empty">Nichts gefunden.</div>`}
  <div class="bar"><button class="p" data-act="newitem">+ Neuer Artikel${q?` „${esc(q)}“`:""}</button></div>
  ${vSyncCard()}
+ <h2>Darstellung</h2>
+ <div class="card"><div class="row"><div class="seg" role="radiogroup" aria-label="Darstellung">${[["","Automatisch"],["light","Hell"],["dark","Dunkel"]].map(([v,l])=>`<button role="radio" aria-checked="${(document.documentElement.dataset.theme||"")===v}" data-theme-set="${v}">${l}</button>`).join("")}</div></div></div>
+ <p class="hint">„Automatisch“ folgt der Einstellung des Handys. Gilt nur für dieses Gerät.</p>
  ${SY.session?"":`<h2>Für alle übernehmen</h2>
  <div class="card"><div class="row" style="flex-wrap:wrap;padding-block:14px">
   <span class="n" style="flex-basis:100%;font-size:15px;color:var(--mut)">Artikel und Rezepte, die du hier anlegst oder änderst, sind nur auf diesem Handy. Damit sie fest in die App kommen, auch für alle anderen: Daten kopieren und im Chat mit Claude einfügen.</span>
@@ -349,7 +356,7 @@ function exportDialog(txt){
 // ---------- Ereignisse ----------
 let clrArm=0;
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-tab],[data-go],[data-need],[data-have],[data-star],[data-tog],[data-edit],[data-sel],[data-pm],[data-pp],[data-open],[data-done],[data-del],[data-qty],[data-act]");
+ const t=e.target.closest("[data-tab],[data-go],[data-need],[data-have],[data-star],[data-tog],[data-edit],[data-sel],[data-pm],[data-pp],[data-open],[data-done],[data-del],[data-qty],[data-theme-set],[data-act]");
  if(!t||dlg.contains(t))return;const d=t.dataset,byId=id=>S.items.find(i=>i.id===id);
  if(d.tab||d.go)return go(d.tab||d.go);
  if(d.need){const i=byId(d.need);if(onList(i.name))S.list=S.list.filter(x=>norm(x.name)!==norm(i.name));else{addToList(i.name);delete S.checked[i.id]}save();return render()}
@@ -361,6 +368,8 @@ document.addEventListener("click",e=>{
  if(d.pm){S.sel[d.pm]=Math.max(1,S.sel[d.pm]-1);save();return render()}
  if(d.pp){S.sel[d.pp]=Math.min(20,S.sel[d.pp]+1);save();return render()}
  if(d.open)return recipeDialog(S.recipes.find(r=>r.id===d.open));
+ if(d.themeSet!==undefined){const v=d.themeSet;if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;
+  try{v?localStorage.setItem("einkaufsliste-theme",v):localStorage.removeItem("einkaufsliste-theme")}catch(e){}return render()}
  if(d.qty)return qtyDialog(S.list.find(x=>x.id===d.qty));
  if(d.del){e.stopPropagation();S.list=S.list.filter(x=>x.id!==d.del);save();return render()}
  if(d.done){const x=S.list.find(x=>x.id===d.done);x.done=!x.done;save();return render()}
