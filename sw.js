@@ -1,5 +1,5 @@
 // Offline-Cache: die App funktioniert auch im Laden ohne Netz
-const CACHE = "einkaufsliste-v2";
+const CACHE = "einkaufsliste-v3";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", e => {

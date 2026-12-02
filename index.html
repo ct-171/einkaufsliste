@@ -120,16 +120,17 @@ const SEED_RECIPES=()=>[
  R("Kartoffelsuppe",4,["1 kg Kartoffeln","3 Stk Karotten","1 Stk Zwiebeln","1 l Gemüsebrühe","200 ml Sahne","4 Stk Wiener Würstchen"]),
  R("Fischstäbchen mit Kartoffelpüree",4,["1 Pck Fischstäbchen","1 kg Kartoffeln","250 ml Milch","50 g Butter","1 Pck TK-Gemüse"]),
  R("Käsespätzle",4,["1 Pck Spätzle","250 g Reibekäse","2 Stk Zwiebeln","50 g Butter"]),
- R("Gemüsepfanne mit Reis",4,["300 g Reis","2 Stk Paprika","1 Stk Zucchini","2 Stk Karotten","200 g Frischkäse"])
+ R("Gemüsepfanne mit Reis",4,["300 g Reis","2 Stk Paprika","1 Stk Zucchini","2 Stk Karotten","200 g Frischkäse"]),
+ R("Pasta mit Hackfleisch und Käse",3,["450 g Hackfleisch","1 Stk Zwiebeln","3 Zehen Knoblauch","250 g Nudeln","2 Stk Paprika","200 ml Rinderbrühe","150 ml Sahne","1 EL Tomatenmark","50 g Cheddar","70 g Spinat","Olivenöl","Salz","Pfeffer","Paprikapulver","Italienische Kräuter"])
 ];
 
 function parseLine(l){
- const m=String(l).trim().match(/^([\d.,\/]+)?\s*(g|kg|ml|l|EL|TL|Stk|Pck|Dose|Bund|Becher|Prise)?\.?\s+(.+)$/i)||[null,null,null,String(l).trim()];
+ const m=String(l).trim().match(/^([\d.,\/]+)?\s*(g|kg|ml|l|EL|TL|Stk|Pck|Dose|Bund|Becher|Prise|Zehen|Zehe)?\.?\s+(.+)$/i)||[null,null,null,String(l).trim()];
  if(!m[3])return null;
  const q=m[1]?parseFloat(m[1].replace(",",".")):null;
  return{name:m[3].trim(),qty:isNaN(q)?null:q,unit:m[2]||""};
 }
-const WHOLE=/^(Stk|Pck|Dose|Bund|Becher)$/i;
+const WHOLE=/^(Stk|Pck|Dose|Bund|Becher|Zehen|Zehe)$/i;
 const fmtQ=(q,u)=>q==null?(u||""):(WHOLE.test(u)||!u?Math.ceil(q-1e-9):Math.round(q*100)/100).toLocaleString("de-DE")+(u?" "+u:"");
 
 let S;
@@ -140,8 +141,22 @@ function load(){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderNav()}
 load();
 S.checked=S.checked||{};S.sel=S.sel||{};
+{
+ const ORIG=["Spaghetti Bolognese","Hähnchen-Curry mit Reis","Pfannkuchen","Chili con Carne","Kartoffelsuppe","Fischstäbchen mit Kartoffelpüree","Käsespätzle","Gemüsepfanne mit Reis"];
+ if(!S.seenSeeds)S.seenSeeds=[...new Set([...ORIG,...S.recipes.map(r=>r.name)])];
+ let added=false;
+ for(const r of SEED_RECIPES()){if(!S.seenSeeds.includes(r.name)){S.seenSeeds.push(r.name);if(!S.recipes.some(x=>norm(x.name)===norm(r.name)))S.recipes.push(r);added=true}}
+ if(added)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
 
-const aisleOf=name=>{const it=S.items.find(i=>norm(i.name)===norm(name));return it?it.aisle:"Sonstiges"};
+// Abteilung raten, wenn die Zutat (noch) nicht in der Artikelliste steht
+const HINTS=[[/brühe|öl$|olivenöl|salz|pfeffer|pulver|gewürz|kräuter|oregano|basilikum|curry|essig|senf|ketchup|sojasoße|sojasauce/,"Gewürze & Öl"],
+ [/spinat|salat|zucchini|gurke|tomate(?!nmark)|paprika(?!pulver)|zwiebel|knoblauch|kartoffel|karotte|möhre|lauch|pilz|champignon|apfel|äpfel|banane|zitrone|kräuter frisch|petersilie|schnittlauch|ingwer|brokkoli/,"Obst & Gemüse"],
+ [/cheddar|käse|sahne|milch|butter|joghurt|quark|schmand|creme|crème|mozzarella|feta|eier|frischkäse/,"Kühlregal"],
+ [/hack|hähnchen|huhn|rind|schwein|speck|schinken|wurst|würstchen|salami|fleisch/,"Fleisch & Wurst"],
+ [/nudel|pasta|spaghetti|penne|reis|mehl|zucker|tomatenmark|passiert|dose|bohnen|mais|linsen|kokosmilch|spätzle/,"Nudeln, Reis & Konserven"],
+ [/^tk|tiefkühl|fischstäbchen|pizza/,"Tiefkühl"],[/brot|brötchen|toast/,"Brot & Backwaren"]];
+const aisleOf=name=>{const it=S.items.find(i=>norm(i.name)===norm(name));if(it)return it.aisle;const n=norm(name);const h=HINTS.find(([re])=>re.test(n));return h?h[1]:"Sonstiges"};
 const onList=name=>S.list.find(x=>norm(x.name)===norm(name));
 
 function addToList(name,qty=null,unit="",src=""){
