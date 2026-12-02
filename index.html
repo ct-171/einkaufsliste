@@ -83,6 +83,10 @@ button.a[data-need]{background:var(--blue)}
 .sy{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));font-size:12px;font-weight:600;padding:3px 9px 3px 20px;border-radius:12px;background:var(--fill);color:var(--mut)}
 .sy::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:currentColor}
 .sy.ok{color:var(--green)}.sy.err{color:var(--red)}
+select{padding-right:32px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") right 12px center no-repeat}
+.qty{background:none;min-height:44px;padding:0 4px;color:var(--mut);font-size:15px;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qty.add{color:var(--blue);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{flex:0 0 auto}
 a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:600;flex:1 1 auto;padding:0 16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -130,12 +134,12 @@ const SEED_RECIPES=()=>[
 ];
 
 function parseLine(l){
- const m=String(l).trim().match(/^([\d.,\/]+)?\s*(g|kg|ml|l|EL|TL|Stk|Pck|Dose|Bund|Becher|Prise|Zehen|Zehe)?\.?\s+(.+)$/i)||[null,null,null,String(l).trim()];
+ const m=String(l).trim().match(/^([\d.,\/]+)?\s*(g|kg|ml|l|EL|TL|Stk|Pck|Dose|Bund|Becher|Flasche|Prise|Zehen|Zehe)?\.?\s+(.+)$/i)||[null,null,null,String(l).trim()];
  if(!m[3])return null;
  const q=m[1]?parseFloat(m[1].replace(",",".")):null;
  return{name:m[3].trim(),qty:isNaN(q)?null:q,unit:m[2]||""};
 }
-const WHOLE=/^(Stk|Pck|Dose|Bund|Becher|Zehen|Zehe)$/i;
+const WHOLE=/^(Stk|Pck|Dose|Bund|Becher|Flasche|Zehen|Zehe)$/i;
 const fmtQ=(q,u)=>q==null?(u||""):(WHOLE.test(u)||!u?Math.ceil(q-1e-9):Math.round(q*100)/100).toLocaleString("de-DE")+(u?" "+u:"");
 
 let S;
@@ -252,7 +256,7 @@ function vListe(){
   <div class="row ${x.done?"done":""}" data-done="${x.id}" role="button" tabindex="0" style="cursor:pointer">
   <span class="chk" aria-hidden="true">${x.done?'<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.3l3 3 6-6.3"/></svg>':""}</span>
   <span class="n">${esc(x.name)}${x.src.length?`<br><span class="q">${esc(x.src.join(", "))}</span>`:""}</span>
-  <span class="q">${esc(fmtQ(x.qty,x.unit))}</span>
+  <button class="qty ${x.qty==null&&!x.unit?"add":""}" data-qty="${x.id}" aria-label="Menge ändern">${x.qty==null&&!x.unit?"+ Menge":esc(fmtQ(x.qty,x.unit))}</button>
   <button class="s" data-del="${x.id}" aria-label="Entfernen">✕</button></div>`).join("")}</div>`).join("")
  :`<div class="card empty">Die Liste ist leer.<br>Starte mit dem <b>Check</b> oder tippe Artikel an.</div>`}
  ${tot?`<div class="bar"><button data-act="copy">Als Text kopieren</button><a class="btnlink" id="wa"></a></div>
@@ -289,6 +293,27 @@ function itemDialog(it){
   Object.assign(it,{name,aisle:dlg.querySelector("#fa").value,imp:dlg.querySelector("#fi").checked});
   if(isNew)S.items.push(it);S.list.forEach(x=>{if(norm(x.name)===norm(name))x.aisle=it.aisle});q="";save();dlg.close();render()};
 }
+const UNITS=["","g","kg","ml","l","Stk","Pck","Dose","Becher","Bund","Flasche","EL","TL"];
+function qtyDialog(x){
+ if(!x)return;
+ const presets={g:["250 g","500 g","1 kg"],ml:["200 ml","500 ml","1 l"]};
+ const chips=x.unit==="g"||x.unit==="kg"?presets.g:x.unit==="ml"||x.unit==="l"?presets.ml:["250 g","500 g","1 kg","1 Stk","2 Stk","1 Pck"];
+ dlg.innerHTML=`<form method="dialog" id="f"><h2 style="margin:0 0 4px;color:var(--ink);font-size:22px;font-weight:700">${esc(x.name)}</h2>
+ <div style="display:flex;gap:10px"><div style="flex:1"><label for="qq">Menge</label><input id="qq" inputmode="decimal" placeholder="z. B. 500" value="${x.qty!=null?esc(String(Math.round(x.qty*100)/100).replace(".",",")):""}"></div>
+ <div style="flex:1"><label for="qu">Einheit</label><select id="qu">${UNITS.map(u=>`<option value="${u}" ${u===(x.unit||"")?"selected":""}>${u||"–"}</option>`).join("")}</select></div></div>
+ <div class="chips">${chips.map(c=>`<button type="button" class="s" data-chip="${c}">${c}</button>`).join("")}</div>
+ <div class="bar" style="margin-top:18px"><button type="button" id="qx">Menge löschen</button><button type="button" id="fc">Abbrechen</button><button class="p">Speichern</button></div></form>`;
+ dlg.showModal();
+ const qq=dlg.querySelector("#qq"),qu=dlg.querySelector("#qu");
+ if(!/Mobi/.test(navigator.userAgent))qq.focus();
+ dlg.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{const[n,u]=b.dataset.chip.split(" ");qq.value=n;qu.value=u});
+ dlg.querySelector("#fc").onclick=()=>dlg.close();
+ dlg.querySelector("#qx").onclick=()=>{x.qty=null;x.unit="";save();dlg.close();render()};
+ dlg.querySelector("#f").onsubmit=e=>{e.preventDefault();
+  const v=parseFloat(qq.value.replace(",","."));x.qty=isNaN(v)?null:v;x.unit=qu.value;
+  if(x.qty==null&&!["Pck","Dose","Becher","Bund","Flasche","Stk"].includes(x.unit))x.unit=x.qty==null?"":x.unit;
+  save();dlg.close();render()};
+}
 function recipeDialog(r){
  const isNew=!r;r=r||{id:uid(),name:"",serv:4,ings:[]};
  dlg.innerHTML=`<form method="dialog" id="f"><h2 style="margin:0 0 4px;color:var(--ink);font-size:22px;font-weight:700">${isNew?"Neues Rezept":esc(r.name)}</h2>
@@ -324,7 +349,7 @@ function exportDialog(txt){
 // ---------- Ereignisse ----------
 let clrArm=0;
 document.addEventListener("click",e=>{
- const t=e.target.closest("[data-tab],[data-go],[data-need],[data-have],[data-star],[data-tog],[data-edit],[data-sel],[data-pm],[data-pp],[data-open],[data-done],[data-del],[data-act]");
+ const t=e.target.closest("[data-tab],[data-go],[data-need],[data-have],[data-star],[data-tog],[data-edit],[data-sel],[data-pm],[data-pp],[data-open],[data-done],[data-del],[data-qty],[data-act]");
  if(!t||dlg.contains(t))return;const d=t.dataset,byId=id=>S.items.find(i=>i.id===id);
  if(d.tab||d.go)return go(d.tab||d.go);
  if(d.need){const i=byId(d.need);if(onList(i.name))S.list=S.list.filter(x=>norm(x.name)!==norm(i.name));else{addToList(i.name);delete S.checked[i.id]}save();return render()}
@@ -336,6 +361,7 @@ document.addEventListener("click",e=>{
  if(d.pm){S.sel[d.pm]=Math.max(1,S.sel[d.pm]-1);save();return render()}
  if(d.pp){S.sel[d.pp]=Math.min(20,S.sel[d.pp]+1);save();return render()}
  if(d.open)return recipeDialog(S.recipes.find(r=>r.id===d.open));
+ if(d.qty)return qtyDialog(S.list.find(x=>x.id===d.qty));
  if(d.del){e.stopPropagation();S.list=S.list.filter(x=>x.id!==d.del);save();return render()}
  if(d.done){const x=S.list.find(x=>x.id===d.done);x.done=!x.done;save();return render()}
  switch(d.act){

@@ -1,5 +1,5 @@
 // Offline-Cache: die App funktioniert auch im Laden ohne Netz
-const CACHE = "einkaufsliste-v9";
+const CACHE = "einkaufsliste-v10";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
