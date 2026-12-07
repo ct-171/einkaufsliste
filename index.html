@@ -134,7 +134,8 @@ const SEED_RECIPES=()=>[
  R("Käsespätzle",4,["1 Pck Spätzle","250 g Reibekäse","2 Stk Zwiebeln","50 g Butter"]),
  R("Gemüsepfanne mit Reis",4,["300 g Reis","2 Stk Paprika","1 Stk Zucchini","2 Stk Karotten","200 g Frischkäse"]),
  R("Pasta mit Hackfleisch und Käse",4,["600 g Hackfleisch","1 Stk Zwiebeln","4 Zehen Knoblauch","350 g Nudeln","3 Stk Paprika","250 ml Rinderbrühe","200 ml Sahne","2 EL Tomatenmark","75 g Cheddar","100 g Spinat","Olivenöl","Salz","Pfeffer","Paprikapulver","Italienische Kräuter"]),
- R("Lachs mit Reis",4,["4 Stk TK-Lachs (Filets)","1 Pck Gewürztütchen für Lachs (Fix)","250 ml Sahne","300 g Reis"])
+ R("Lachs mit Reis",4,["4 Stk TK-Lachs (Filets)","1 Pck Gewürztütchen für Lachs (Fix)","250 ml Sahne","300 g Reis"]),
+ R("Avocado-Wrap mit Lachs und Gurke",4,["200 g Doppelrahmfrischkäse","2 TL Meerrettich (Glas)","1 Bund Dill","1 Stk Avocado","4 Stk Vollkorn-Tortillawraps","240 g Räucherlachs","1 Stk Zitronen","1 Stk Gurke","Salz","Pfeffer"])
 ];
 
 function parseLine(l){
@@ -173,12 +174,12 @@ S.checked=S.checked||{};S.sel=S.sel||{};
 }
 
 // Abteilung raten, wenn die Zutat (noch) nicht in der Artikelliste steht
-const HINTS=[[/brühe|öl$|olivenöl|salz|pfeffer|pulver|gewürz|kräuter|oregano|basilikum|curry|essig|senf|ketchup|sojasoße|sojasauce/,"Gewürze & Öl"],
- [/spinat|salat|zucchini|gurke|tomate(?!nmark)|paprika(?!pulver)|zwiebel|knoblauch|kartoffel|karotte|möhre|lauch|pilz|champignon|apfel|äpfel|banane|zitrone|kräuter frisch|petersilie|schnittlauch|ingwer|brokkoli/,"Obst & Gemüse"],
- [/cheddar|käse|sahne|milch|butter|joghurt|quark|schmand|creme|crème|mozzarella|feta|eier|frischkäse/,"Kühlregal"],
+const HINTS=[[/meerrettich|brühe|öl$|olivenöl|salz|pfeffer|pulver|gewürz|kräuter|oregano|basilikum|curry|essig|senf|ketchup|sojasoße|sojasauce/,"Gewürze & Öl"],
+ [/spinat|avocado|dill|salat|zucchini|gurke|tomate(?!nmark)|paprika(?!pulver)|zwiebel|knoblauch|kartoffel|karotte|möhre|lauch|pilz|champignon|apfel|äpfel|banane|zitrone|kräuter frisch|petersilie|schnittlauch|ingwer|brokkoli/,"Obst & Gemüse"],
+ [/räucherlachs|cheddar|käse|sahne|milch|butter|joghurt|quark|schmand|creme|crème|mozzarella|feta|eier|frischkäse/,"Kühlregal"],
  [/hack|hähnchen|huhn|rind|schwein|speck|schinken|wurst|würstchen|salami|fleisch/,"Fleisch & Wurst"],
  [/nudel|pasta|spaghetti|penne|reis|mehl|zucker|tomatenmark|passiert|dose|bohnen|mais|linsen|kokosmilch|spätzle/,"Nudeln, Reis & Konserven"],
- [/^tk|tiefkühl|fischstäbchen|pizza/,"Tiefkühl"],[/brot|brötchen|toast/,"Brot & Backwaren"]];
+ [/^tk|tiefkühl|fischstäbchen|pizza/,"Tiefkühl"],[/brot|brötchen|toast|tortilla|wrap/,"Brot & Backwaren"]];
 const aisleOf=name=>{const it=S.items.find(i=>norm(i.name)===norm(name));if(it)return it.aisle;const n=norm(name);const h=HINTS.find(([re])=>re.test(n));return h?h[1]:"Sonstiges"};
 const onList=name=>S.list.find(x=>norm(x.name)===norm(name));
 
