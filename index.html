@@ -91,6 +91,24 @@ select{padding-right:32px;background:var(--fill) url("data:image/svg+xml,%3Csvg 
 .seg{display:flex;flex:1;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
 .seg button{flex:1;min-height:36px;border-radius:7px;background:none;color:var(--ink);font-size:15px;padding:0 6px}
 .seg button[aria-checked=true]{background:light-dark(#fff,#636366);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+dialog.sheet{width:min(720px,100vw);max-width:100vw;max-height:94vh;margin:auto auto 0;border-radius:16px 16px 0 0;padding:0;overflow:auto;overscroll-behavior:contain}
+@media(min-width:760px){dialog.sheet{margin:auto;border-radius:16px}}
+.sh-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;padding:10px 12px;background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:.5px solid var(--line)}
+.sh-body{padding:4px 16px calc(24px + env(safe-area-inset-bottom))}
+.rphoto{display:block;width:100%;max-height:320px;object-fit:cover}
+.rtitle{font-size:28px;font-weight:700;text-transform:none;letter-spacing:-.02em;color:var(--ink);margin:16px 0 2px;line-height:1.15}
+.rmeta{color:var(--mut);margin:0 0 8px;font-size:15px}
+dialog h3{font-size:20px;font-weight:700;margin:24px 0 10px;letter-spacing:-.01em}
+.ings{list-style:none;margin:0;padding:0}
+.ings li{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;position:relative}
+.ings li+li::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
+.ings .q{white-space:nowrap;color:var(--mut);font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:12px;padding:14px 16px;font-size:18px;line-height:1.5;cursor:pointer}
+.steps .num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;margin-top:-2px}
+.steps li.done{opacity:.5}.steps li.done .num{background:var(--green)}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--fill);color:var(--blue);font-weight:500;cursor:pointer;flex:1 1 auto;padding:0 16px;margin:0;text-transform:none;letter-spacing:-.01em;font-size:17px}
+.thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;cursor:pointer}
 a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:600;flex:1 1 auto;padding:0 16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -123,7 +141,101 @@ const SEED_ITEMS=[
  ["Wasser",8,1],["Saft",8,0],["Kaffee",8,1],
  ["Klopapier",9,1],["Küchenrolle",9,0],["Spülmittel",9,0],["Müllbeutel",9,0],["Zahnpasta",9,0]
 ].map(([name,a,imp])=>({id:sid(name),name,aisle:AISLES[a],imp:!!imp}));
-const R=(name,serv,lines)=>({id:sid(name),name,serv,ings:lines.map(parseLine).filter(Boolean)});
+// Anleitungen für Koch-Anfänger – alle Mengen für 4 Portionen
+const RECIPE_INFO={
+"Spaghetti Bolognese":[40,[
+ "Zwiebel und Knoblauch schälen und klein würfeln. Karotten schälen und fein reiben (oder sehr klein würfeln).",
+ "Große Pfanne auf mittlere bis hohe Hitze stellen, 2 EL Öl hinein. Hackfleisch dazu und ca. 5 Min. braten. Dabei mit dem Pfannenwender immer wieder zerdrücken, bis es krümelig und nicht mehr rosa ist.",
+ "Zwiebel, Knoblauch und Karotten dazugeben und 3 Min. mitbraten.",
+ "Passierte Tomaten dazugießen. Mit 1 TL Salz, etwas Pfeffer und 1 TL Oregano würzen. Hitze auf klein stellen, Deckel halb drauf und 20 Min. köcheln lassen. Ab und zu umrühren.",
+ "In der Zeit einen großen Topf Wasser aufkochen, 1 EL Salz hinein. Spaghetti nach Packungsangabe kochen (meist 8–10 Min.), dann abgießen.",
+ "Soße probieren und bei Bedarf nachsalzen. Spaghetti mit Soße auf Teller geben und mit Reibekäse bestreuen."]],
+"Hähnchen-Curry mit Reis":[30,[
+ "Reis zuerst: 300 g Reis in einem Sieb kurz mit Wasser abspülen. Mit 600 ml Wasser und ½ TL Salz in einen Topf geben, aufkochen, dann auf kleinste Stufe stellen. Deckel drauf, 15 Min. ziehen lassen – nicht umrühren.",
+ "Zwiebel schälen und würfeln. Paprika waschen, Stiel und Kerne entfernen, in Streifen schneiden.",
+ "Hähnchen in mundgerechte Würfel schneiden. Danach Hände, Messer und Brett gründlich mit Spülmittel waschen.",
+ "Pfanne auf mittlere bis hohe Hitze, 2 EL Öl hinein. Hähnchen 5 Min. rundherum anbraten, bis es außen weiß und leicht braun ist.",
+ "Zwiebel und Paprika dazu, 3 Min. mitbraten. Currypaste einrühren und 1 Min. mitbraten.",
+ "Kokosmilch dazugießen, umrühren und 8–10 Min. leicht köcheln lassen. Das größte Hähnchenstück aufschneiden: Innen darf nichts mehr rosa sein.",
+ "Mit Salz abschmecken und mit dem Reis servieren."]],
+"Pfannkuchen":[30,[
+ "250 g Mehl, 500 ml Milch, 3 Eier und 1 Prise Salz in eine Schüssel geben. Mit dem Schneebesen verrühren, bis keine Klümpchen mehr da sind. 10 Min. stehen lassen.",
+ "Beschichtete Pfanne auf mittlere Hitze stellen, ½ TL Butter oder Öl hinein.",
+ "Eine Kelle Teig (ca. 100 ml) in die Pfanne geben und die Pfanne schwenken, bis der Boden ganz bedeckt ist.",
+ "Ca. 2 Min. backen, bis die Oberseite nicht mehr flüssig ist und die Unterseite goldbraun (mit dem Pfannenwender kurz anheben und schauen). Wenden und noch 1 Min. backen.",
+ "Auf einen Teller legen, mit Marmelade bestreichen und aufrollen. Vor jedem neuen Pfannkuchen wieder etwas Butter oder Öl in die Pfanne."]],
+"Chili con Carne":[45,[
+ "Zwiebel schälen und würfeln. Paprika waschen, Stiel und Kerne entfernen, würfeln. Bohnen und Mais in ein Sieb kippen und mit Wasser abspülen.",
+ "Großen Topf auf hohe Hitze, 2 EL Öl hinein. Hackfleisch ca. 5 Min. krümelig braten, bis nichts mehr rosa ist.",
+ "Zwiebel und Paprika dazu, 3 Min. mitbraten.",
+ "Passierte Tomaten, Bohnen und Mais dazugeben. Mit 1 TL Salz, Pfeffer und 1 TL Paprikapulver würzen (wer es scharf mag: etwas Chili). Hitze auf klein, Deckel halb drauf, 20 Min. köcheln lassen.",
+ "In der Zeit den Reis kochen: 200 g Reis mit 400 ml Wasser und ½ TL Salz aufkochen, dann kleinste Stufe, Deckel drauf, 15 Min. ziehen lassen.",
+ "Chili probieren, nachwürzen und mit dem Reis servieren."]],
+"Kartoffelsuppe":[40,[
+ "Kartoffeln und Karotten schälen und in ca. 2 cm große Würfel schneiden. Zwiebel schälen und würfeln.",
+ "Großen Topf auf mittlere Hitze, 1 EL Butter oder Öl hinein. Zwiebel 2 Min. anbraten, bis sie glasig ist.",
+ "Kartoffeln und Karotten dazu. 1 l Wasser und Gemüsebrühe-Pulver dazugeben (Menge laut Packung für 1 Liter). Aufkochen, Deckel drauf, 20 Min. auf mittlerer Hitze kochen. Fertig, wenn eine Gabel leicht in die Kartoffeln rutscht.",
+ "Topf vom Herd nehmen und mit dem Pürierstab pürieren – nach Geschmack fein oder stückig. Sahne einrühren.",
+ "Würstchen in Scheiben schneiden, in die Suppe geben und 5 Min. auf kleiner Hitze warm werden lassen (nicht mehr sprudelnd kochen). Mit Salz und Pfeffer abschmecken."]],
+"Fischstäbchen mit Kartoffelpüree":[35,[
+ "Kartoffeln schälen und vierteln. In einen Topf geben, mit Wasser bedecken, 1 TL Salz dazu. Aufkochen und ca. 20 Min. kochen, bis sie weich sind.",
+ "Nach ca. 10 Min. das TK-Gemüse nach Packungsangabe zubereiten (meist in einem Topf mit wenig Wasser, ca. 8 Min.).",
+ "Gleichzeitig eine Pfanne auf mittlere Hitze, 2 EL Öl hinein. Fischstäbchen gefroren hineinlegen und pro Seite 4–5 Min. goldbraun braten.",
+ "Kartoffeln abgießen und zurück in den Topf geben. Milch kurz warm machen (Topf oder Mikrowelle). Milch und Butter zu den Kartoffeln geben und mit dem Kartoffelstampfer zerdrücken, bis alles cremig ist. Mit Salz und einer Prise Muskat würzen.",
+ "Alles zusammen servieren."]],
+"Käsespätzle":[35,[
+ "Backofen auf 180 °C Ober-/Unterhitze vorheizen.",
+ "Zwiebeln schälen, halbieren und in dünne Streifen schneiden. Pfanne auf mittlere Hitze, 30 g Butter hinein. Zwiebeln ca. 10 Min. goldbraun braten, öfter umrühren. Zur Seite stellen.",
+ "Spätzle nach Packungsangabe zubereiten (frische aus dem Kühlregal: in der Pfanne mit der restlichen Butter 5 Min. erwärmen; getrocknete: in Salzwasser kochen und abgießen).",
+ "In eine Auflaufform abwechselnd eine Schicht Spätzle und eine Schicht Käse geben, jeweils etwas pfeffern. Oben muss Käse liegen.",
+ "10–15 Min. in den Ofen, bis der Käse geschmolzen ist. Die Zwiebeln obendrauf verteilen und servieren."]],
+"Gemüsepfanne mit Reis":[30,[
+ "Reis zuerst: 300 g Reis mit 600 ml Wasser und ½ TL Salz aufkochen, dann kleinste Stufe, Deckel drauf, 15 Min. ziehen lassen.",
+ "Gemüse waschen. Paprika entkernen und in Streifen schneiden. Zucchini in halbe Scheiben schneiden. Karotten schälen und in dünne Scheiben schneiden.",
+ "Große Pfanne auf mittlere bis hohe Hitze, 2 EL Öl hinein. Zuerst die Karotten 3 Min. braten, dann Paprika und Zucchini dazu und weitere 5 Min. braten. Öfter umrühren – das Gemüse soll weich, aber noch etwas bissfest sein.",
+ "Frischkäse und 100 ml Wasser einrühren, bis eine cremige Soße entsteht. 2 Min. köcheln lassen. Mit Salz, Pfeffer und etwas Paprikapulver würzen.",
+ "Mit dem Reis servieren."]],
+"Pasta mit Hackfleisch und Käse":[35,[
+ "Zwiebel und Knoblauch schälen und fein würfeln. Paprika waschen, Stiel und Kerne entfernen, klein würfeln. Spinat waschen.",
+ "Großen Topf Wasser mit 1 EL Salz aufkochen. Nudeln nach Packungsangabe kochen und abgießen.",
+ "In der Zeit eine große Pfanne auf hohe Hitze, 2 EL Olivenöl hinein. Hackfleisch ca. 5 Min. krümelig braten. Mit 1 TL Salz, Pfeffer, 1 TL Paprikapulver und 1 TL italienischen Kräutern würzen.",
+ "Zwiebel, Knoblauch und Paprika dazu, 3 Min. mitbraten. Tomatenmark einrühren und 1 Min. mitbraten.",
+ "250 ml Wasser mit Rinderbrühe-Pulver (Menge laut Packung) und die Sahne dazugießen. Auf mittlerer Hitze 5 Min. köcheln lassen.",
+ "Spinat dazugeben und 1–2 Min. rühren, bis er zusammenfällt. Nudeln untermischen.",
+ "Cheddar darüberstreuen, Deckel drauf und 2 Min. warten, bis der Käse geschmolzen ist."]],
+"Lachs mit Reis":[35,[
+ "Backofen auf 200 °C Ober-/Unterhitze vorheizen (oder wie auf dem Tütchen angegeben).",
+ "Inhalt des Gewürztütchens mit der Sahne in einer Auflaufform verrühren (falls auf dem Tütchen auch Wasser steht, das dazu).",
+ "Die gefrorenen Lachsfilets in die Soße legen und mit etwas Soße begießen. Für ca. 30 Min. in den Ofen (Zeit laut Tütchen). Fertig, wenn der Lachs innen nicht mehr glasig ist und sich mit der Gabel leicht zerteilen lässt.",
+ "In der Zeit den Reis im Thermomix kochen (Grundrezept bzw. Programm „Reis kochen“, ca. 20 Min.).",
+ "Lachs mit Soße und Reis servieren."]],
+"Avocado-Wrap mit Lachs und Gurke":[15,[
+ "200 g Frischkäse und 2 TL Meerrettich in einer Schüssel glatt rühren. Mit Salz und Pfeffer würzen.",
+ "Dill waschen und trocken schütteln. Die feinen Spitzen von ca. 6 Stielen abzupfen, klein schneiden und unter die Creme rühren.",
+ "Avocado längs rundherum bis zum Kern einschneiden, die Hälften gegeneinander drehen und auseinanderziehen. Kern mit einem Löffel herausheben. Fruchtfleisch mit dem Löffel aus der Schale lösen und in dünne Spalten schneiden.",
+ "Pfanne ohne Öl auf mittlere Hitze. Jeden Wrap pro Seite ca. 20–30 Sek. warm machen.",
+ "Wraps mit der Creme bestreichen. Lachs und Avocado darauflegen. Zitrone halbieren, auspressen und 2–4 TL Saft darüberträufeln.",
+ "Die Seiten der Wraps etwas einklappen, dann von unten fest aufrollen. Jeden Wrap halbieren.",
+ "Gurke waschen, in dünne Scheiben schneiden und dazu servieren."]],
+"Thunfischsalat mit Apfel und Sellerie":[15,[
+ "2 Dosen Thunfisch öffnen, in ein Sieb kippen und abtropfen lassen.",
+ "8 Stangen Staudensellerie abbrechen, Blätter und das untere Ende abschneiden, waschen. Sind die Stangen faserig, die Fäden außen mit dem Sparschäler abziehen. In dünne Scheiben schneiden.",
+ "Gurke (200 g, etwa eine halbe) waschen, längs vierteln, die Kerne mit einem Teelöffel herauskratzen und die Gurke klein schneiden.",
+ "2 Äpfel waschen, vierteln, das Kerngehäuse herausschneiden und in grobe Stücke schneiden.",
+ "Thunfisch in eine große Schüssel geben und mit zwei Gabeln zerpflücken. Sellerie, Gurke und Apfel dazu und mischen.",
+ "Dressing: 250 g körnigen Frischkäse, 4 EL griechischen Joghurt, 2 TL Dijon-Senf und 2 kleine geschälte Knoblauchzehen in einen hohen Becher geben und mit dem Pürierstab cremig mixen. Mit Salz und Pfeffer würzen. Zu dick? Einen Schuss Wasser untermixen.",
+ "Dill waschen, die feinen Spitzen von ca. 10 Stielen abzupfen und klein schneiden. Dressing und Dill unter den Salat heben. Dazu passt Vollkornbrot."]],
+"Mediterraner Nudelsalat mit Garnelen und Rucola":[25,[
+ "TK-Garnelen aus der Packung in ein Sieb legen und bei Zimmertemperatur auftauen lassen, während du alles andere vorbereitest.",
+ "Großen Topf Wasser mit 1 TL Salz aufkochen. Linsennudeln nach Packungsangabe bissfest kochen (meist 6–8 Min. – nicht länger, sie werden schnell weich).",
+ "Dressing in einer großen Salatschüssel: 6 EL Olivenöl, 1 TL Ahornsirup, 2 TL Senf und 2 EL Essig verrühren. Zitrone heiß waschen, die Schale fein abreiben, dann Zitrone halbieren und auspressen – Schale und Saft dazu. Kräftig salzen und pfeffern.",
+ "Nudeln abgießen, 5 Min. abkühlen lassen und in der Schüssel mit dem Dressing mischen.",
+ "Tomaten waschen und halbieren. Rucola waschen, trocken schleudern (oder mit Küchenpapier abtupfen), dicke Stiele abknipsen. Paprika: Stiel und Kerne raus, klein würfeln. Frühlingszwiebeln: Wurzel und welke Enden abschneiden, in dünne Ringe schneiden. Basilikumblätter abzupfen, ein paar zur Deko beiseitelegen, den Rest klein schneiden. Alles unter die Nudeln mischen.",
+ "Pfanne ohne Öl auf mittlere Hitze. Sonnenblumen- und Kürbiskerne 2–3 Min. rösten, bis sie duften und leicht braun werden. Dabei rühren – sie verbrennen schnell! Auf einen Teller geben.",
+ "2 TL Olivenöl in dieselbe Pfanne, hohe Hitze. Garnelen mit Küchenpapier trocken tupfen und 3–4 Min. braten, dabei wenden. Fertig, wenn sie rosa und nicht mehr glasig sind. Salzen und pfeffern.",
+ "Garnelen auf den Salat legen, mit den Kernen bestreuen und mit dem übrigen Basilikum garnieren."]]
+};
+const R=(name,serv,lines)=>{const inf=RECIPE_INFO[name]||[null,[]];return{id:sid(name),name,serv,ings:lines.map(parseLine).filter(Boolean),time:inf[0],steps:inf[1]}};
 const SEED_RECIPES=()=>[
  R("Spaghetti Bolognese",4,["500 g Nudeln","400 g Hackfleisch","1 Stk Zwiebeln","2 Stk Knoblauch","1 Pck Passierte Tomaten","2 Stk Karotten","100 g Reibekäse"]),
  R("Hähnchen-Curry mit Reis",4,["600 g Hähnchenbrust","300 g Reis","1 Dose Kokosmilch","2 EL Currypaste","2 Stk Paprika","1 Stk Zwiebeln"]),
@@ -135,7 +247,9 @@ const SEED_RECIPES=()=>[
  R("Gemüsepfanne mit Reis",4,["300 g Reis","2 Stk Paprika","1 Stk Zucchini","2 Stk Karotten","200 g Frischkäse"]),
  R("Pasta mit Hackfleisch und Käse",4,["600 g Hackfleisch","1 Stk Zwiebeln","4 Zehen Knoblauch","350 g Nudeln","3 Stk Paprika","250 ml Rinderbrühe","200 ml Sahne","2 EL Tomatenmark","75 g Cheddar","100 g Spinat","Olivenöl","Salz","Pfeffer","Paprikapulver","Italienische Kräuter"]),
  R("Lachs mit Reis",4,["4 Stk TK-Lachs (Filets)","1 Pck Gewürztütchen für Lachs (Fix)","250 ml Sahne","300 g Reis"]),
- R("Avocado-Wrap mit Lachs und Gurke",4,["200 g Doppelrahmfrischkäse","2 TL Meerrettich (Glas)","1 Bund Dill","1 Stk Avocado","4 Stk Vollkorn-Tortillawraps","240 g Räucherlachs","1 Stk Zitronen","1 Stk Gurke","Salz","Pfeffer"])
+ R("Avocado-Wrap mit Lachs und Gurke",4,["200 g Doppelrahmfrischkäse","2 TL Meerrettich (Glas)","1 Bund Dill","1 Stk Avocado","4 Stk Vollkorn-Tortillawraps","240 g Räucherlachs","1 Stk Zitronen","1 Stk Gurke","Salz","Pfeffer"]),
+ R("Thunfischsalat mit Apfel und Sellerie",4,["2 Dose Thunfisch (im eigenen Saft)","1 Stk Staudensellerie","1 Stk Gurke","2 Stk Äpfel","250 g Körniger Frischkäse","1 Becher Griechischer Joghurt","2 TL Dijon-Senf","2 Zehen Knoblauch","1 Bund Dill","Salz","Pfeffer"]),
+ R("Mediterraner Nudelsalat mit Garnelen und Rucola",4,["500 g TK-Garnelen (ohne Kopf und Schale)","200 g Rote Linsennudeln","Olivenöl","Ahornsirup","2 TL Dijon-Senf","Weißweinessig","1 Stk Bio-Zitrone","200 g Kirschtomaten","200 g Rucola","2 Stk Rote Spitzpaprika","1 Bund Frühlingszwiebeln","1 Bund Basilikum","2 EL Sonnenblumenkerne","2 EL Kürbiskerne","Salz","Pfeffer"])
 ];
 
 function parseLine(l){
@@ -167,6 +281,11 @@ S.checked=S.checked||{};S.sel=S.sel||{};
   for(const id in S.sel){const r=S.recipes.find(x=>x.id===id);if(r)S.sel[id]=r.serv}
   S.recipeRev=2;added=true;
  }
+ // Rev. 3: Schritt-für-Schritt-Anleitungen ergänzen
+ if((S.recipeRev||1)<3){
+  for(const r of SEED_RECIPES()){const ex=S.recipes.find(x=>norm(x.name)===norm(r.name));if(ex&&!(ex.steps&&ex.steps.length)){ex.steps=r.steps;ex.time=r.time}}
+  S.recipeRev=3;added=true;
+ }
  // eingebaute Artikel: neue ergänzen, gelöschte nicht zurückholen
  if(!S.seenItems){S.seenItems=[...new Set([...SEED_ITEMS.map(i=>i.name),...S.items.map(i=>i.name)])];added=true}
  for(const it of SEED_ITEMS){if(!S.seenItems.includes(it.name)){S.seenItems.push(it.name);if(!S.items.some(x=>norm(x.name)===norm(it.name)))S.items.push(it);added=true}}
@@ -174,11 +293,12 @@ S.checked=S.checked||{};S.sel=S.sel||{};
 }
 
 // Abteilung raten, wenn die Zutat (noch) nicht in der Artikelliste steht
-const HINTS=[[/meerrettich|brühe|öl$|olivenöl|salz|pfeffer|pulver|gewürz|kräuter|oregano|basilikum|curry|essig|senf|ketchup|sojasoße|sojasauce/,"Gewürze & Öl"],
- [/spinat|avocado|dill|salat|zucchini|gurke|tomate(?!nmark)|paprika(?!pulver)|zwiebel|knoblauch|kartoffel|karotte|möhre|lauch|pilz|champignon|apfel|äpfel|banane|zitrone|kräuter frisch|petersilie|schnittlauch|ingwer|brokkoli/,"Obst & Gemüse"],
- [/räucherlachs|cheddar|käse|sahne|milch|butter|joghurt|quark|schmand|creme|crème|mozzarella|feta|eier|frischkäse/,"Kühlregal"],
+const HINTS=[[/meerrettich|brühe|öl$|olivenöl|salz|pfeffer|pulver|gewürz|kräuter|oregano|curry|essig|senf|ketchup|sojasoße|sojasauce/,"Gewürze & Öl"],
+ [/spinat|avocado|dill|basilikum|rucola|sellerie|salat|zucchini|gurke|tomate(?!nmark)|paprika(?!pulver)|zwiebel|knoblauch|kartoffel|karotte|möhre|lauch|pilz|champignon|apfel|äpfel|banane|zitrone|kräuter frisch|petersilie|schnittlauch|ingwer|brokkoli/,"Obst & Gemüse"],
+ [/^(?!tk).*garnelen|räucherlachs|cheddar|käse|sahne|milch|butter|joghurt|quark|schmand|creme|crème|mozzarella|feta|eier|frischkäse/,"Kühlregal"],
  [/hack|hähnchen|huhn|rind|schwein|speck|schinken|wurst|würstchen|salami|fleisch/,"Fleisch & Wurst"],
- [/nudel|pasta|spaghetti|penne|reis|mehl|zucker|tomatenmark|passiert|dose|bohnen|mais|linsen|kokosmilch|spätzle/,"Nudeln, Reis & Konserven"],
+ [/nudel|pasta|spaghetti|penne|reis|mehl|zucker|tomatenmark|passiert|dose|bohnen|mais|linsen|kokosmilch|spätzle|thunfisch|kerne|nüsse/,"Nudeln, Reis & Konserven"],
+ [/sirup|honig|marmelade|nutella/,"Frühstück & Süßes"],
  [/^tk|tiefkühl|fischstäbchen|pizza/,"Tiefkühl"],[/brot|brötchen|toast|tortilla|wrap/,"Brot & Backwaren"]];
 const aisleOf=name=>{const it=S.items.find(i=>norm(i.name)===norm(name));if(it)return it.aisle;const n=norm(name);const h=HINTS.find(([re])=>re.test(n));return h?h[1]:"Sonstiges"};
 const onList=name=>S.list.find(x=>norm(x.name)===norm(name));
@@ -250,7 +370,7 @@ function vRezepte(){
  return `<p class="hint">Rezepte auswählen, Portionen anpassen, dann die Zutaten auf die Liste setzen.</p>
  <div class="card">${S.recipes.map(r=>{const p=S.sel[r.id];
   return `<div class="row ${p?"on":""}" style="flex-wrap:wrap">
-  <span class="n" data-open="${r.id}" role="button" tabindex="0" style="cursor:pointer"><b>${esc(r.name)}</b><br><span class="q">${r.ings.length} Zutaten · ${r.serv} Portionen</span></span>
+  ${r.photo?`<img class="thumb" src="${esc(r.photo)}" alt="" data-open="${r.id}">`:""}<span class="n" data-open="${r.id}" role="button" tabindex="0" style="cursor:pointer"><b>${esc(r.name)}</b><br><span class="q" style="white-space:normal">${r.time?`ca. ${r.time} Min. · `:""}${r.ings.length} Zutaten</span></span>
   ${p?`<span class="stp"><button data-pm="${r.id}" aria-label="Weniger">−</button><span style="min-width:44px;text-align:center">${p} P.</span><button data-pp="${r.id}" aria-label="Mehr">+</button></span>`:""}
   <button class="s ${p?"a":""}" data-sel="${r.id}">${p?"✓ Gewählt":"Wählen"}</button></div>`}).join("")||`<div class="empty">Noch keine Rezepte.</div>`}</div>
  <div class="bar"><button data-act="newrecipe">+ Neues Rezept</button><button class="p" data-act="addrecipes" ${n?"":"disabled"}>${n?`${n} Rezept${n>1?"e":""} → Liste`:"Erst Rezepte wählen"}</button></div>`;
@@ -323,21 +443,66 @@ function qtyDialog(x){
   save();dlg.close();render()};
 }
 function recipeDialog(r){
- const isNew=!r;r=r||{id:uid(),name:"",serv:4,ings:[]};
+ const isNew=!r;r=r||{id:uid(),name:"",serv:4,ings:[],steps:[],time:null};dlg.className="";
  dlg.innerHTML=`<form method="dialog" id="f"><h2 style="margin:0 0 4px;color:var(--ink);font-size:22px;font-weight:700">${isNew?"Neues Rezept":esc(r.name)}</h2>
  <label for="rn">Name</label><input id="rn" required value="${esc(r.name)}">
  <label for="rs">Portionen</label><input id="rs" type="number" min="1" max="20" value="${r.serv}" inputmode="numeric">
  <label for="ri">Zutaten – eine pro Zeile, z. B. „400 g Hackfleisch“</label>
  <textarea id="ri">${esc(r.ings.map(i=>(i.qty!=null?fmtQ(i.qty,i.unit)+" ":i.unit?i.unit+" ":"")+i.name).join("\n"))}</textarea>
  <p class="hint">Einheiten: g, kg, ml, l, EL, TL, Stk, Pck, Dose, Bund, Becher. Die Abteilung kommt automatisch aus der Artikelliste.</p>
+ <label for="rt">Dauer in Minuten (ungefähr)</label><input id="rt" type="number" min="1" max="600" inputmode="numeric" value="${r.time??""}">
+ <label for="rz">Zubereitung – ein Schritt pro Zeile</label>
+ <textarea id="rz" style="min-height:220px">${esc((r.steps||[]).join("\n"))}</textarea>
  <div class="bar">${isNew?"":`<button type="button" id="fdel">Löschen</button>`}<button type="button" id="fc">Abbrechen</button><button class="p">Speichern</button></div></form>`;
  dlg.showModal();
  dlg.querySelector("#fc").onclick=()=>dlg.close();
  const d=dlg.querySelector("#fdel");if(d)d.onclick=()=>{S.recipes=S.recipes.filter(x=>x.id!==r.id);delete S.sel[r.id];save();dlg.close();render()};
  dlg.querySelector("#f").onsubmit=e=>{e.preventDefault();
   Object.assign(r,{name:dlg.querySelector("#rn").value.trim(),serv:Math.max(1,parseInt(dlg.querySelector("#rs").value)||4),
-   ings:dlg.querySelector("#ri").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>/^[\d]/.test(l)?parseLine(l):{name:l,qty:null,unit:""}).filter(Boolean)});
+   ings:dlg.querySelector("#ri").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>/^[\d]/.test(l)?parseLine(l):{name:l,qty:null,unit:""}).filter(Boolean),
+   time:parseInt(dlg.querySelector("#rt").value)||null,steps:dlg.querySelector("#rz").value.split("\n").map(l=>l.trim()).filter(Boolean)});
   if(!r.name)return;if(isNew)S.recipes.push(r);save();dlg.close();render()};
+}
+
+// ---------- Rezeptseite ----------
+function recipeView(r){
+ if(!r)return;
+ const done=new Set();
+ const draw=()=>{
+  const ings=r.ings.map(i=>`<li><span>${esc(i.name)}</span><span class="q">${esc(fmtQ(i.qty,i.unit))}</span></li>`).join("");
+  const steps=(r.steps||[]).map((s,n)=>`<li class="${done.has(n)?"done":""}" data-step="${n}" role="button" tabindex="0"><span class="num" aria-hidden="true">${done.has(n)?"✓":n+1}</span><span>${esc(s)}</span></li>`).join("");
+  dlg.className="sheet";
+  dlg.innerHTML=`<div class="sh-top"><button type="button" id="vx" class="s">Schließen</button><button type="button" id="ve" class="s">Bearbeiten</button></div>
+  ${r.photo?`<img class="rphoto" src="${esc(r.photo)}" alt="Foto: ${esc(r.name)}">`:""}
+  <div class="sh-body">
+   <h2 class="rtitle">${esc(r.name)}</h2>
+   <p class="rmeta">${r.serv} Portionen${r.time?` · ca. ${r.time} Min.`:""}</p>
+   <h3>Zutaten</h3><ul class="ings card">${ings||`<li class="q">Keine Zutaten eingetragen.</li>`}</ul>
+   <div class="bar"><button class="p" id="vadd" type="button">Zutaten auf die Liste</button></div>
+   <h3>So geht's</h3>
+   ${steps?`<p class="hint" style="margin:0 4px 8px">Tipp: Erledigte Schritte antippen, dann siehst du, wo du bist.</p><ol class="steps">${steps}</ol>`:`<p class="hint">Noch keine Anleitung. Über „Bearbeiten“ kannst du Schritte eintragen.</p>`}
+   <h3>Foto</h3>
+   <div class="bar"><label class="filebtn">${r.photo?"Foto ändern":"Foto hinzufügen"}<input type="file" accept="image/*" id="vph" hidden></label>${r.photo?`<button type="button" id="vphx">Foto entfernen</button>`:""}</div>
+   <p class="hint" id="vphm"></p>
+  </div>`;
+  dlg.querySelector("#vx").onclick=()=>dlg.close();
+  dlg.querySelector("#ve").onclick=()=>{dlg.close();recipeDialog(r)};
+  dlg.querySelector("#vadd").onclick=()=>{r.ings.forEach(i=>addToList(i.name,i.qty,i.unit,r.name));save();dlg.close();toast("Zutaten auf der Liste");go("liste")};
+  dlg.querySelectorAll("[data-step]").forEach(li=>li.onclick=()=>{const n=+li.dataset.step;done.has(n)?done.delete(n):done.add(n);const y=dlg.scrollTop;draw();dlg.scrollTop=y});
+  dlg.querySelector("#vph").onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=dlg.querySelector("#vphm");m.textContent="Foto wird verkleinert …";
+   try{r.photo=await shrinkPhoto(f);save();const y=dlg.scrollTop;draw();dlg.scrollTop=y;toast("Foto gespeichert")}catch(err){m.textContent="Das Foto konnte nicht gelesen werden."}};
+  const px=dlg.querySelector("#vphx");if(px)px.onclick=()=>{delete r.photo;save();draw()};
+ };
+ draw();dlg.showModal();dlg.scrollTop=0;
+ dlg.addEventListener("close",()=>{dlg.className="";render()},{once:true});
+}
+// Foto verkleinern (max. 1000 px, JPEG) – bleibt klein für Handy und Datenbank
+function shrinkPhoto(file){
+ return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement("canvas");
+   c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.72))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("bild"))};img.src=url});
 }
 
 // ---------- Export für Claude ----------
@@ -368,7 +533,7 @@ document.addEventListener("click",e=>{
  if(d.sel){S.sel[d.sel]?delete S.sel[d.sel]:S.sel[d.sel]=S.recipes.find(r=>r.id===d.sel).serv;save();return render()}
  if(d.pm){S.sel[d.pm]=Math.max(1,S.sel[d.pm]-1);save();return render()}
  if(d.pp){S.sel[d.pp]=Math.min(20,S.sel[d.pp]+1);save();return render()}
- if(d.open)return recipeDialog(S.recipes.find(r=>r.id===d.open));
+ if(d.open)return recipeView(S.recipes.find(r=>r.id===d.open));
  if(d.themeSet!==undefined){const v=d.themeSet;if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;
   try{v?localStorage.setItem("einkaufsliste-theme",v):localStorage.removeItem("einkaufsliste-theme")}catch(e){}return render()}
  if(d.qty)return qtyDialog(S.list.find(x=>x.id===d.qty));
@@ -407,7 +572,7 @@ const stable=v=>v===null||typeof v!=="object"?JSON.stringify(v):Array.isArray(v)
 function docsFromState(){
  const d={};
  for(const i of S.items)d["i:"+i.id]={k:"item",data:{name:i.name,aisle:i.aisle,imp:!!i.imp}};
- for(const r of S.recipes)d["r:"+r.id]={k:"recipe",data:{name:r.name,serv:r.serv,ings:r.ings}};
+ for(const r of S.recipes)d["r:"+r.id]={k:"recipe",data:{name:r.name,serv:r.serv,ings:r.ings,steps:r.steps||[],time:r.time??null,photo:r.photo||null}};
  for(const x of S.list)d["l:"+x.id]={k:"list",data:{name:x.name,qty:x.qty??null,unit:x.unit||"",aisle:x.aisle,done:!!x.done,src:x.src||[]}};
  for(const[id,v]of Object.entries(S.checked))if(v)d["c:"+id]={k:"check",data:{v:true}};
  return d;
@@ -416,7 +581,7 @@ function applyRow(r){
  const p=r.id.slice(0,2),id=r.id.slice(2),d=r.data||{},del=!!r.deleted;
  const put=(arr,o)=>{const ix=arr.findIndex(x=>x.id===id);if(del){if(ix>=0)arr.splice(ix,1)}else if(ix>=0)arr[ix]=o;else arr.push(o)};
  if(p==="i:")put(S.items,{id,name:d.name,aisle:d.aisle,imp:!!d.imp});
- else if(p==="r:")put(S.recipes,{id,name:d.name,serv:d.serv,ings:d.ings||[]});
+ else if(p==="r:"){const o={id,name:d.name,serv:d.serv,ings:d.ings||[],steps:d.steps||[],time:d.time??null};if(d.photo)o.photo=d.photo;put(S.recipes,o)}
  else if(p==="l:")put(S.list,{id,name:d.name,qty:d.qty??null,unit:d.unit||"",aisle:d.aisle,done:!!d.done,src:d.src||[]});
  else if(p==="c:"){if(del)delete S.checked[id];else S.checked[id]=true}
 }
