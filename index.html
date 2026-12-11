@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f2ec">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Einkaufsliste</title>
-<script>try{const t=localStorage.getItem("einkaufsliste-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>{let t="light";try{t=localStorage.getItem("einkaufsliste-theme")||"light"}catch(e){}if(t!=="auto")document.documentElement.dataset.theme=t}</script>
 <style>
 /*
 VOICE: ruhig, präzise, wie eine iOS-App von Apple selbst
@@ -21,11 +20,12 @@ COLOUR/TYPE: iOS-Systemgrau, systemBlue als Akzent, systemGreen fürs Erledigte;
 LAYOUT: Large Title, Inset-Grouped-Listen, durchscheinende Tab-Leiste
 */
 :root{color-scheme:light dark;
- --bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f2f2f7,#2c2c2e);
- --ink:light-dark(#000,#fff);--mut:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));
- --line:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
- --blue:light-dark(#007aff,#0a84ff);--green:light-dark(#34c759,#30d158);--red:light-dark(#ff3b30,#ff453a);--yellow:light-dark(#ffcc00,#ffd60a);
- --bar:light-dark(rgba(249,249,249,.82),rgba(22,22,24,.82));--hi:light-dark(rgba(0,122,255,.07),rgba(10,132,255,.14))}
+ --bg:light-dark(#f5f2ec,#1d1f22);--card:light-dark(#fffdf9,#2a2d31);--card2:light-dark(#efeae2,#33373c);
+ --ink:light-dark(#2a2622,#f3f1ec);--mut:light-dark(rgba(42,38,34,.55),rgba(243,241,236,.58));
+ --line:light-dark(rgba(42,38,34,.10),rgba(255,255,255,.09));--fill:light-dark(rgba(42,38,34,.06),rgba(255,255,255,.08));
+ --blue:light-dark(#2f6fde,#8cc2ff);--green:light-dark(#2fa866,#5fd38a);--red:light-dark(#d9483b,#ff7b72);--yellow:light-dark(#e8b100,#ffd66b);
+ --bar:light-dark(rgba(245,242,236,.88),rgba(29,31,34,.86));--hi:light-dark(rgba(47,111,222,.07),rgba(140,194,255,.10));
+ --onacc:light-dark(#fff,#10233a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;padding-bottom:calc(92px + env(safe-area-inset-bottom));overflow-x:clip}
@@ -35,6 +35,8 @@ header p{margin:2px 0 0;font-size:15px;color:var(--mut)}
 main{max-width:720px;margin:0 auto;padding:8px 16px}
 h2{font-size:13px;color:var(--mut);margin:22px 16px 7px;font-weight:400;text-transform:uppercase;letter-spacing:.02em}
 .card{background:var(--card);border-radius:12px;overflow:hidden}
+:root:not([data-theme=dark]) .card{box-shadow:0 1px 2px rgba(60,40,20,.05),0 4px 14px rgba(60,40,20,.05)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .card{box-shadow:none}}
 .row{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:52px;position:relative}
 .row+.row::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:.5px solid var(--line)}
 .row .n{flex:1}
@@ -46,8 +48,8 @@ button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{min-height:44px;border-radius:12px;border:0;background:var(--fill);color:var(--blue);padding:0 16px;cursor:pointer;font-weight:500;transition:transform .12s,opacity .12s}
 button:active{transform:scale(.97);opacity:.7}
 button:disabled{opacity:.4}
-button.p{background:var(--blue);color:#fff;font-weight:600}
-button.a{background:var(--blue);color:#fff}
+button.p{background:var(--blue);color:var(--onacc);font-weight:600}
+button.a{background:var(--blue);color:var(--onacc)}
 button.s{min-height:32px;padding:0 12px;font-size:15px;border-radius:16px}
 button[aria-label=Entfernen],button[aria-label=Bearbeiten]{background:none;color:var(--mut);min-height:44px;width:36px;padding:0;font-size:17px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 50%,transparent);outline-offset:2px}
@@ -105,11 +107,11 @@ dialog h3{font-size:20px;font-weight:700;margin:24px 0 10px;letter-spacing:-.01e
 .ings .q{white-space:nowrap;color:var(--mut);font-variant-numeric:tabular-nums}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .steps li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:12px;padding:14px 16px;font-size:18px;line-height:1.5;cursor:pointer}
-.steps .num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;margin-top:-2px}
+.steps .num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:var(--onacc);display:grid;place-items:center;font-weight:700;font-size:16px;margin-top:-2px}
 .steps li.done{opacity:.5}.steps li.done .num{background:var(--green)}
 .filebtn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--fill);color:var(--blue);font-weight:500;cursor:pointer;flex:1 1 auto;padding:0 16px;margin:0;text-transform:none;letter-spacing:-.01em;font-size:17px}
 .thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;cursor:pointer}
-a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--green);color:#fff;text-decoration:none;font-weight:600;flex:1 1 auto;padding:0 16px}
+a.wa{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:var(--green);color:var(--onacc);text-decoration:none;font-weight:600;flex:1 1 auto;padding:0 16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -357,7 +359,7 @@ function vArtikel(){
  <div class="bar"><button class="p" data-act="newitem">+ Neuer Artikel${q?` „${esc(q)}“`:""}</button></div>
  ${vSyncCard()}
  <h2>Darstellung</h2>
- <div class="card"><div class="row"><div class="seg" role="radiogroup" aria-label="Darstellung">${[["","Automatisch"],["light","Hell"],["dark","Dunkel"]].map(([v,l])=>`<button role="radio" aria-checked="${(document.documentElement.dataset.theme||"")===v}" data-theme-set="${v}">${l}</button>`).join("")}</div></div></div>
+ <div class="card"><div class="row"><div class="seg" role="radiogroup" aria-label="Darstellung">${[["light","Hell"],["dark","Dunkel"],["auto","Automatisch"]].map(([v,l])=>`<button role="radio" aria-checked="${(document.documentElement.dataset.theme||"auto")===v}" data-theme-set="${v}">${l}</button>`).join("")}</div></div></div>
  <p class="hint">„Automatisch“ folgt der Einstellung des Handys. Gilt nur für dieses Gerät.</p>
  ${SY.session?"":`<h2>Für alle übernehmen</h2>
  <div class="card"><div class="row" style="flex-wrap:wrap;padding-block:14px">
@@ -534,8 +536,8 @@ document.addEventListener("click",e=>{
  if(d.pm){S.sel[d.pm]=Math.max(1,S.sel[d.pm]-1);save();return render()}
  if(d.pp){S.sel[d.pp]=Math.min(20,S.sel[d.pp]+1);save();return render()}
  if(d.open)return recipeView(S.recipes.find(r=>r.id===d.open));
- if(d.themeSet!==undefined){const v=d.themeSet;if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;
-  try{v?localStorage.setItem("einkaufsliste-theme",v):localStorage.removeItem("einkaufsliste-theme")}catch(e){}return render()}
+ if(d.themeSet!==undefined){const v=d.themeSet;if(v!=="auto")document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;
+  try{localStorage.setItem("einkaufsliste-theme",v)}catch(e){}return render()}
  if(d.qty)return qtyDialog(S.list.find(x=>x.id===d.qty));
  if(d.del){e.stopPropagation();S.list=S.list.filter(x=>x.id!==d.del);save();return render()}
  if(d.done){const x=S.list.find(x=>x.id===d.done);x.done=!x.done;save();return render()}
