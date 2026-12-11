@@ -564,7 +564,7 @@ if(!TABS.some(t=>t[0]===tab))tab="check";
 // Öffentliche Projekt-Adresse und Publishable Key – dürfen im Code stehen.
 // Der Zugriff ist in der Datenbank auf die freigeschalteten E-Mail-Adressen beschränkt.
 var SB_URL="https://naxautwxsfushwomheeo.supabase.co",SB_KEY="sb_publishable_W_pvvrzK11wowJM175ETnA_NAGl1wFn";
-var SKEY="einkaufsliste-sync",SY=null,syncT=null,syncBusy=false,syncAgain=false,syncState="off",syncAt=null;
+var syncErr="",SKEY="einkaufsliste-sync",SY=null,syncT=null,syncBusy=false,syncAgain=false,syncState="off",syncAt=null;
 function syLoad(){try{SY=JSON.parse(localStorage.getItem(SKEY))}catch(e){}SY=SY&&typeof SY==="object"?SY:{session:null,last:null,snap:{}};SY.snap=SY.snap||{}}
 function sySave(){try{localStorage.setItem(SKEY,JSON.stringify(SY))}catch(e){}}
 syLoad();
@@ -601,7 +601,7 @@ async function refreshToken(){
 }
 async function ensureToken(){if(SY.session&&SY.session.exp*1000-Date.now()<90000)await refreshToken()}
 function setSync(s){syncState=s;if(s==="ok")syncAt=new Date();const el=document.getElementById("sy");if(!el)return;
- const m={ok:["Gemeinsam","ok"],offline:["Offline","off"],denied:["Kein Zugriff","err"],off:["",""]}[s]||["",""];
+ const m={ok:["Gemeinsam","ok"],wait:["Verbinde …","off"],offline:["Offline","off"],denied:["Kein Zugriff","err"],off:["",""]}[s]||["",""];
  el.textContent=m[0];el.className="sy "+m[1];el.hidden=!m[0]}
 function syncSchedule(ms=600){clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
 async function syncNow(){
@@ -629,8 +629,9 @@ async function syncNow(){
   }
   sySave();
   if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(dlg.open)renderNav();else render()}
-  setSync("ok");
+  syncErr="";setSync("ok");
  }catch(e){
+  syncErr=e instanceof TypeError?"Server nicht erreichbar (kein Netz, oder das Supabase-Projekt ist pausiert)":(e.status?"Fehler "+e.status+": ":"")+(e.message||e);
   if(e.code==="42501"||e.status===403){setSync("denied");toast("Diese E-Mail ist für die gemeinsame Liste nicht freigeschaltet")}
   else if(!SY.session)setSync("off");
   else setSync("offline");
@@ -679,7 +680,7 @@ function loginDialog(){
 async function logout(){try{await api("POST","/auth/v1/logout",{})}catch(e){}SY={session:null,last:null,snap:{},lastEmail:SY.lastEmail};sySave();setSync("off");render();toast("Abgemeldet – Daten bleiben auf diesem Handy")}
 function vSyncCard(){
  if(SY.session)return `<h2>Gemeinsame Liste</h2><div class="card"><div class="row" style="flex-wrap:wrap;padding-block:14px">
-  <span class="n" style="flex-basis:100%;font-size:15px">Angemeldet als <b>${esc(SY.session.email)}</b><br><span style="color:var(--mut)">${syncState==="denied"?"Diese E-Mail ist nicht freigeschaltet.":syncState==="offline"?"Gerade offline – wird abgeglichen, sobald wieder Netz da ist.":syncAt?"Zuletzt abgeglichen um "+syncAt.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr":"Wird abgeglichen …"}</span></span>
+  <span class="n" style="flex-basis:100%;font-size:15px">Angemeldet als <b>${esc(SY.session.email)}</b><br><span style="color:var(--mut)">${syncState==="denied"?"Diese E-Mail ist nicht freigeschaltet.":syncState==="offline"?"Gerade nicht verbunden – wird abgeglichen, sobald es wieder geht."+(syncErr?`<br><span style="color:var(--red);font-size:13px">${esc(syncErr)}</span>`:""):syncAt?"Zuletzt abgeglichen um "+syncAt.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr":"Wird abgeglichen …"}</span></span>
   <button data-act="syncnow" style="margin-top:10px">Jetzt abgleichen</button><button data-act="logout" style="margin-top:10px;color:var(--red)">Abmelden</button></div></div>`;
  return `<h2>Gemeinsame Liste</h2><div class="card"><div class="row" style="flex-wrap:wrap;padding-block:14px">
   <span class="n" style="flex-basis:100%;font-size:15px;color:var(--mut)">Noch nicht angemeldet: Die Liste ist nur auf diesem Handy. Nach der Anmeldung seht ihr auf allen Handys dieselbe Liste, live.</span>
@@ -702,7 +703,7 @@ window.addEventListener("online",()=>syncNow());
   setTimeout(()=>toast(hp.get("error_code")==="otp_expired"?"Der Link ist abgelaufen – bitte in der App anmelden":"Bestätigung fehlgeschlagen"),300)}
 }
 render();
-setSync(SY.session?"offline":"off");if(SY.session&&!location.hash.includes("access_token"))syncNow();
+setSync(SY.session?"wait":"off");if(SY.session&&!location.hash.includes("access_token"))syncNow();
 if("serviceWorker"in navigator&&location.protocol==="https:"){
  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
  // neue Version übernommen → einmal neu laden, damit Updates sofort sichtbar sind
