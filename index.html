@@ -235,7 +235,19 @@ const RECIPE_INFO={
  "Tomaten waschen und halbieren. Rucola waschen, trocken schleudern (oder mit Küchenpapier abtupfen), dicke Stiele abknipsen. Paprika: Stiel und Kerne raus, klein würfeln. Frühlingszwiebeln: Wurzel und welke Enden abschneiden, in dünne Ringe schneiden. Basilikumblätter abzupfen, ein paar zur Deko beiseitelegen, den Rest klein schneiden. Alles unter die Nudeln mischen.",
  "Pfanne ohne Öl auf mittlere Hitze. Sonnenblumen- und Kürbiskerne 2–3 Min. rösten, bis sie duften und leicht braun werden. Dabei rühren – sie verbrennen schnell! Auf einen Teller geben.",
  "2 TL Olivenöl in dieselbe Pfanne, hohe Hitze. Garnelen mit Küchenpapier trocken tupfen und 3–4 Min. braten, dabei wenden. Fertig, wenn sie rosa und nicht mehr glasig sind. Salzen und pfeffern.",
- "Garnelen auf den Salat legen, mit den Kernen bestreuen und mit dem übrigen Basilikum garnieren."]]
+ "Garnelen auf den Salat legen, mit den Kernen bestreuen und mit dem übrigen Basilikum garnieren."]],
+"Schnelle Gemüsesuppe mit pochiertem Ei":[30,[
+ "2 Zwiebeln schälen und klein würfeln. Vom Knollensellerie ca. 200 g abschneiden (etwa ein Viertel), schälen, waschen und in kleine Würfel (ca. 1 cm) schneiden.",
+ "Großen Topf auf mittlere Hitze, 2 EL Olivenöl hinein. Zwiebel und Sellerie 3–4 Min. andünsten und dabei umrühren – sie sollen weich werden, aber nicht braun.",
+ "2 l Wasser und Gemüsebrühe-Pulver dazugeben (Menge laut Packung für 2 Liter) und aufkochen.",
+ "Gefrorenen Blumenkohl, Erbsen und Edamame dazugeben und wieder aufkochen. Dann Hitze herunterschalten und 8 Min. leise köcheln lassen.",
+ "Spinat waschen, in die Suppe geben und 2 Min. weiterköcheln lassen.",
+ "In der Zeit die Blätter von ca. 10 Stielen Basilikum abzupfen und grob hacken. Zitrone heiß waschen, 2 TL Schale fein abreiben, Zitrone halbieren und 2 TL Saft auspressen.",
+ "Topf vom Herd nehmen. Basilikum, Zitronenschale und -saft, 80 g gemahlene Kürbiskerne und 40 g Nussmus in die Suppe geben und mit dem Pürierstab cremig pürieren. Tipp: Den Stab ganz eintauchen, sonst spritzt es. Mit Salz und Pfeffer abschmecken. Deckel drauf und auf kleinster Stufe warm halten.",
+ "Für die Eier: In einem weiten Topf ca. 2 l Wasser mit 4 EL Essig aufkochen. Dann die Hitze herunterschalten, bis das Wasser nur noch leicht blubbert (nicht sprudelnd kochen).",
+ "Ein Ei in eine Tasse aufschlagen, die Tasse dicht über das Wasser halten und das Ei vorsichtig hineingleiten lassen. Mit einem Löffel das Eiweiß sanft über das Eigelb schieben. Am besten 2 Eier gleichzeitig, danach die nächsten 2.",
+ "Die Eier ca. 4 Min. im Wasser ziehen lassen – dann ist das Eigelb noch flüssig. Wer es fester mag: 5–6 Min. Mit einem Schaumlöffel herausheben und kurz auf Küchenpapier abtropfen lassen.",
+ "Suppe in tiefe Teller füllen, auf jede Portion ein Ei setzen und mit etwas Pfeffer bestreuen."]]
 };
 const R=(name,serv,lines)=>{const inf=RECIPE_INFO[name]||[null,[]];return{id:sid(name),name,serv,ings:lines.map(parseLine).filter(Boolean),time:inf[0],steps:inf[1]}};
 const SEED_RECIPES=()=>[
@@ -251,7 +263,8 @@ const SEED_RECIPES=()=>[
  R("Lachs mit Reis",4,["4 Stk TK-Lachs (Filets)","1 Pck Gewürztütchen für Lachs (Fix)","250 ml Sahne","300 g Reis"]),
  R("Avocado-Wrap mit Lachs und Gurke",4,["200 g Doppelrahmfrischkäse","2 TL Meerrettich (Glas)","1 Bund Dill","1 Stk Avocado","4 Stk Vollkorn-Tortillawraps","240 g Räucherlachs","1 Stk Zitronen","1 Stk Gurke","Salz","Pfeffer"]),
  R("Thunfischsalat mit Apfel und Sellerie",4,["2 Dose Thunfisch (im eigenen Saft)","1 Stk Staudensellerie","1 Stk Gurke","2 Stk Äpfel","250 g Körniger Frischkäse","1 Becher Griechischer Joghurt","2 TL Dijon-Senf","2 Zehen Knoblauch","1 Bund Dill","Salz","Pfeffer"]),
- R("Mediterraner Nudelsalat mit Garnelen und Rucola",4,["500 g TK-Garnelen (ohne Kopf und Schale)","200 g Rote Linsennudeln","Olivenöl","Ahornsirup","2 TL Dijon-Senf","Weißweinessig","1 Stk Bio-Zitrone","200 g Kirschtomaten","200 g Rucola","2 Stk Rote Spitzpaprika","1 Bund Frühlingszwiebeln","1 Bund Basilikum","2 EL Sonnenblumenkerne","2 EL Kürbiskerne","Salz","Pfeffer"])
+ R("Mediterraner Nudelsalat mit Garnelen und Rucola",4,["500 g TK-Garnelen (ohne Kopf und Schale)","200 g Rote Linsennudeln","Olivenöl","Ahornsirup","2 TL Dijon-Senf","Weißweinessig","1 Stk Bio-Zitrone","200 g Kirschtomaten","200 g Rucola","2 Stk Rote Spitzpaprika","1 Bund Frühlingszwiebeln","1 Bund Basilikum","2 EL Sonnenblumenkerne","2 EL Kürbiskerne","Salz","Pfeffer"]),
+ R("Schnelle Gemüsesuppe mit pochiertem Ei",4,["2 Stk Zwiebeln","1 Stk Knollensellerie","Olivenöl","2 l Gemüsebrühe","800 g TK-Blumenkohl","150 g TK-Erbsen","150 g TK-Edamame","100 g Baby-Blattspinat","1 Bund Basilikum","1 Stk Bio-Zitrone","80 g Kürbiskerne (gemahlen)","40 g Nussmus (ungesüßt)","Weißweinessig","4 Stk Eier","Salz","Pfeffer"])
 ];
 
 function parseLine(l){
@@ -300,7 +313,7 @@ const HINTS=[[/meerrettich|brühe|öl$|olivenöl|salz|pfeffer|pulver|gewürz|kr�
  [/^(?!tk).*garnelen|räucherlachs|cheddar|käse|sahne|milch|butter|joghurt|quark|schmand|creme|crème|mozzarella|feta|eier|frischkäse/,"Kühlregal"],
  [/hack|hähnchen|huhn|rind|schwein|speck|schinken|wurst|würstchen|salami|fleisch/,"Fleisch & Wurst"],
  [/nudel|pasta|spaghetti|penne|reis|mehl|zucker|tomatenmark|passiert|dose|bohnen|mais|linsen|kokosmilch|spätzle|thunfisch|kerne|nüsse/,"Nudeln, Reis & Konserven"],
- [/sirup|honig|marmelade|nutella/,"Frühstück & Süßes"],
+ [/sirup|honig|marmelade|nutella|nussmus|mandelmus|erdnussbutter/,"Frühstück & Süßes"],
  [/^tk|tiefkühl|fischstäbchen|pizza/,"Tiefkühl"],[/brot|brötchen|toast|tortilla|wrap/,"Brot & Backwaren"]];
 const aisleOf=name=>{const it=S.items.find(i=>norm(i.name)===norm(name));if(it)return it.aisle;const n=norm(name);const h=HINTS.find(([re])=>re.test(n));return h?h[1]:"Sonstiges"};
 const onList=name=>S.list.find(x=>norm(x.name)===norm(name));
