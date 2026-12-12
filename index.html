@@ -247,7 +247,16 @@ const RECIPE_INFO={
  "Für die Eier: In einem weiten Topf ca. 2 l Wasser mit 4 EL Essig aufkochen. Dann die Hitze herunterschalten, bis das Wasser nur noch leicht blubbert (nicht sprudelnd kochen).",
  "Ein Ei in eine Tasse aufschlagen, die Tasse dicht über das Wasser halten und das Ei vorsichtig hineingleiten lassen. Mit einem Löffel das Eiweiß sanft über das Eigelb schieben. Am besten 2 Eier gleichzeitig, danach die nächsten 2.",
  "Die Eier ca. 4 Min. im Wasser ziehen lassen – dann ist das Eigelb noch flüssig. Wer es fester mag: 5–6 Min. Mit einem Schaumlöffel herausheben und kurz auf Küchenpapier abtropfen lassen.",
- "Suppe in tiefe Teller füllen, auf jede Portion ein Ei setzen und mit etwas Pfeffer bestreuen."]]
+ "Suppe in tiefe Teller füllen, auf jede Portion ein Ei setzen und mit etwas Pfeffer bestreuen."]],
+"Spiegeleier mit Tomaten-Hirse":[30,[
+ "200 g Hirse in ein feines Sieb geben, unter kaltem Wasser gut abspülen und abtropfen lassen. Mit 400 ml Wasser und ½ TL Salz in einen Topf geben, aufkochen, Deckel drauf und auf kleiner Hitze 15 Min. köcheln lassen.",
+ "In der Zeit 2 Zwiebeln und 2 Knoblauchzehen schälen und fein würfeln. Zucchini waschen, die Enden abschneiden, längs halbieren und klein würfeln.",
+ "Große Pfanne oder zweiten Topf auf mittlere Hitze, 2 EL Olivenöl hinein. Zwiebel, Knoblauch und Zucchini 3–4 Min. andünsten, dabei umrühren.",
+ "2 EL Tomatenmark und 2 TL Oregano einrühren und 1 Min. mitbraten.",
+ "Die vorgegarte Hirse, 200 g passierte Tomaten und 200 ml Wasser dazugeben, gut verrühren, mit Salz und Pfeffer würzen. Aufkochen, dann auf kleiner Hitze ca. 12 Min. sanft köcheln lassen. Öfter umrühren, sonst setzt es unten an.",
+ "Pfanne ohne Öl auf mittlere Hitze. 2 EL Pinienkerne 2–3 Min. goldbraun rösten und dabei ständig rühren – sie brennen schnell an. Auf einen Teller geben.",
+ "2 TL Olivenöl in die Pfanne geben, mittlere Hitze. Die Eier einzeln vorsichtig in die Pfanne aufschlagen (bei einer kleinen Pfanne in zwei Durchgängen). Ca. 4–5 Min. braten, bis das Eiweiß ganz weiß und fest ist – das Eigelb bleibt flüssig. Mit Salz und Pfeffer würzen.",
+ "Hirse probieren und nachwürzen. Auf Teller verteilen, je 2 Spiegeleier dazulegen, mit Pinienkernen bestreuen und mit ein paar Basilikumblättern garnieren."]]
 };
 const R=(name,serv,lines)=>{const inf=RECIPE_INFO[name]||[null,[]];return{id:sid(name),name,serv,ings:lines.map(parseLine).filter(Boolean),time:inf[0],steps:inf[1]}};
 const SEED_RECIPES=()=>[
@@ -264,7 +273,8 @@ const SEED_RECIPES=()=>[
  R("Avocado-Wrap mit Lachs und Gurke",4,["200 g Doppelrahmfrischkäse","2 TL Meerrettich (Glas)","1 Bund Dill","1 Stk Avocado","4 Stk Vollkorn-Tortillawraps","240 g Räucherlachs","1 Stk Zitronen","1 Stk Gurke","Salz","Pfeffer"]),
  R("Thunfischsalat mit Apfel und Sellerie",4,["2 Dose Thunfisch (im eigenen Saft)","1 Stk Staudensellerie","1 Stk Gurke","2 Stk Äpfel","250 g Körniger Frischkäse","1 Becher Griechischer Joghurt","2 TL Dijon-Senf","2 Zehen Knoblauch","1 Bund Dill","Salz","Pfeffer"]),
  R("Mediterraner Nudelsalat mit Garnelen und Rucola",4,["500 g TK-Garnelen (ohne Kopf und Schale)","200 g Rote Linsennudeln","Olivenöl","Ahornsirup","2 TL Dijon-Senf","Weißweinessig","1 Stk Bio-Zitrone","200 g Kirschtomaten","200 g Rucola","2 Stk Rote Spitzpaprika","1 Bund Frühlingszwiebeln","1 Bund Basilikum","2 EL Sonnenblumenkerne","2 EL Kürbiskerne","Salz","Pfeffer"]),
- R("Schnelle Gemüsesuppe mit pochiertem Ei",4,["2 Stk Zwiebeln","1 Stk Knollensellerie","Olivenöl","2 l Gemüsebrühe","800 g TK-Blumenkohl","150 g TK-Erbsen","150 g TK-Edamame","100 g Baby-Blattspinat","1 Bund Basilikum","1 Stk Bio-Zitrone","80 g Kürbiskerne (gemahlen)","40 g Nussmus (ungesüßt)","Weißweinessig","4 Stk Eier","Salz","Pfeffer"])
+ R("Schnelle Gemüsesuppe mit pochiertem Ei",4,["2 Stk Zwiebeln","1 Stk Knollensellerie","Olivenöl","2 l Gemüsebrühe","800 g TK-Blumenkohl","150 g TK-Erbsen","150 g TK-Edamame","100 g Baby-Blattspinat","1 Bund Basilikum","1 Stk Bio-Zitrone","80 g Kürbiskerne (gemahlen)","40 g Nussmus (ungesüßt)","Weißweinessig","4 Stk Eier","Salz","Pfeffer"]),
+ R("Spiegeleier mit Tomaten-Hirse",4,["200 g Hirse","2 Stk Zwiebeln","2 Zehen Knoblauch","2 Stk Zucchini","Olivenöl","2 EL Tomatenmark","Oregano (getrocknet)","1 Pck Passierte Tomaten","2 EL Pinienkerne","8 Stk Eier","1 Bund Basilikum","Salz","Pfeffer"])
 ];
 
 function parseLine(l){
@@ -312,7 +322,7 @@ const HINTS=[[/meerrettich|brühe|öl$|olivenöl|salz|pfeffer|pulver|gewürz|kr�
  [/spinat|avocado|dill|basilikum|rucola|sellerie|salat|zucchini|gurke|tomate(?!nmark)|paprika(?!pulver)|zwiebel|knoblauch|kartoffel|karotte|möhre|lauch|pilz|champignon|apfel|äpfel|banane|zitrone|kräuter frisch|petersilie|schnittlauch|ingwer|brokkoli/,"Obst & Gemüse"],
  [/^(?!tk).*garnelen|räucherlachs|cheddar|käse|sahne|milch|butter|joghurt|quark|schmand|creme|crème|mozzarella|feta|eier|frischkäse/,"Kühlregal"],
  [/hack|hähnchen|huhn|rind|schwein|speck|schinken|wurst|würstchen|salami|fleisch/,"Fleisch & Wurst"],
- [/nudel|pasta|spaghetti|penne|reis|mehl|zucker|tomatenmark|passiert|dose|bohnen|mais|linsen|kokosmilch|spätzle|thunfisch|kerne|nüsse/,"Nudeln, Reis & Konserven"],
+ [/nudel|pasta|spaghetti|penne|reis|mehl|zucker|tomatenmark|passiert|dose|bohnen|mais|linsen|kokosmilch|spätzle|thunfisch|kerne|nüsse|hirse|couscous|quinoa|bulgur/,"Nudeln, Reis & Konserven"],
  [/sirup|honig|marmelade|nutella|nussmus|mandelmus|erdnussbutter/,"Frühstück & Süßes"],
  [/^tk|tiefkühl|fischstäbchen|pizza/,"Tiefkühl"],[/brot|brötchen|toast|tortilla|wrap/,"Brot & Backwaren"]];
 const aisleOf=name=>{const it=S.items.find(i=>norm(i.name)===norm(name));if(it)return it.aisle;const n=norm(name);const h=HINTS.find(([re])=>re.test(n));return h?h[1]:"Sonstiges"};
